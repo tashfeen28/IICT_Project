@@ -12,7 +12,8 @@
       ingredients: ['Double espresso', 'Steamed whole milk', 'Light microfoam'],
       cupLight: '#D4A875',
       cupDark: '#654321',
-      foamColor: '#F5EBDD'
+      foamColor: '#F5EBDD',
+      image: '../images/classic_latte_i263070.jpg'
     },
     {
       id: 'vanilla-latte',
@@ -23,7 +24,8 @@
       ingredients: ['Double espresso', 'Steamed whole milk', 'Madagascar vanilla syrup', 'Microfoam'],
       cupLight: '#C8A07A',
       cupDark: '#7a5c35',
-      foamColor: '#FAF0E6'
+      foamColor: '#FAF0E6',
+      image: '../images/vanilla_latte_i263070.jpg'
     },
     {
       id: 'caramel-latte',
@@ -34,7 +36,8 @@
       ingredients: ['Double espresso', 'Steamed whole milk', 'Salted caramel sauce', 'Caramel drizzle', 'Microfoam'],
       cupLight: '#C68B59',
       cupDark: '#3B2418',
-      foamColor: '#F5EBDD'
+      foamColor: '#F5EBDD',
+      image: '../images/caramel_latte_i263070.jpg'
     },
     {
       id: 'hazelnut-latte',
@@ -45,7 +48,8 @@
       ingredients: ['Double espresso', 'Steamed whole milk', 'Toasted hazelnut syrup', 'Microfoam'],
       cupLight: '#B8864E',
       cupDark: '#4a3020',
-      foamColor: '#EEE0CC'
+      foamColor: '#EEE0CC',
+      image: '../images/hazelnut_latte_i263070.jpg'
     },
     {
       id: 'spanish-latte',
@@ -56,7 +60,8 @@
       ingredients: ['Double espresso', 'Sweetened condensed milk', 'Steamed whole milk', 'Microfoam'],
       cupLight: '#D4B896',
       cupDark: '#5a3d20',
-      foamColor: '#FFF8F0'
+      foamColor: '#FFF8F0',
+      image: '../images/spanish_latte_i263070.jpg'
     },
     {
       id: 'iced-latte',
@@ -67,7 +72,8 @@
       ingredients: ['Double espresso', 'Cold whole milk', 'Ice cubes'],
       cupLight: '#90BCD8',
       cupDark: '#3B6080',
-      foamColor: '#E0F0FA'
+      foamColor: '#E0F0FA',
+      image: '../images/iced_latte_i263070.jpg'
     },
     {
       id: 'mocha-latte',
@@ -78,7 +84,8 @@
       ingredients: ['Double espresso', 'Dark chocolate sauce', 'Steamed whole milk', 'Cocoa powder', 'Microfoam'],
       cupLight: '#6B4226',
       cupDark: '#2d1c13',
-      foamColor: '#C8A07A'
+      foamColor: '#C8A07A',
+      image: '../images/mocha_i263070.jpg'
     },
     {
       id: 'cinnamon-latte',
@@ -89,7 +96,8 @@
       ingredients: ['Double espresso', 'Ceylon cinnamon syrup', 'Steamed whole milk', 'Ground cinnamon', 'Microfoam'],
       cupLight: '#C4813A',
       cupDark: '#5c2e0e',
-      foamColor: '#FAE0C8'
+      foamColor: '#FAE0C8',
+      image: '../images/cinnamon_latte_i263070.jpg'
     }
   ];
 
@@ -111,15 +119,46 @@
   /* ============================================================
      SVG GENERATOR
   ============================================================ */
-  function makeCupSVG(item, size = 96) {
-    const { cupLight, cupDark, foamColor } = item;
-    return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" fill="none" aria-hidden="true">
-      <circle cx="60" cy="60" r="52" fill="${foamColor}" opacity="0.5"/>
-      <path d="M28 44h56v30a28 28 0 0 1-56 0V44Z" fill="${cupDark}"/>
-      <path d="M84 50h8a9 9 0 0 1 0 18h-8" stroke="${cupLight}" stroke-width="4" stroke-linecap="round"/>
-      <ellipse cx="56" cy="44" rx="28" ry="7" fill="${foamColor}"/>
-      <ellipse cx="56" cy="44" rx="18" ry="4" fill="${cupLight}" opacity="0.6"/>
-      <path d="M44 32c0-3 2-5 2-8M60 32c0-3 2-5 2-8" stroke="${cupLight}" stroke-width="2.5" stroke-linecap="round"/>
+  function makeCupSVG(item, size = 100) {
+    const { cupLight, cupDark, foamColor, id } = item;
+    const isIced = id === 'iced-latte';
+
+    if (isIced) {
+      return `<svg viewBox="0 0 140 140" width="${size}" height="${size}" fill="none" aria-hidden="true">
+        <circle cx="70" cy="70" r="62" fill="${foamColor}" opacity="0.6"/>
+        <ellipse cx="70" cy="122" rx="34" ry="7" fill="#000" opacity="0.08"/>
+        <!-- Straw -->
+        <rect x="74" y="12" width="6" height="74" rx="3" fill="${cupLight}" transform="rotate(12 77 49)"/>
+        <!-- Glass container -->
+        <path d="M48 40 L92 40 L86 114 Q85 120 78 120 H62 Q55 120 54 114 Z" fill="#FFFFFF" opacity="0.88"/>
+        <path d="M50 56 L90 56 L86 114 Q85 119 78 119 H62 Q55 119 54 114 Z" fill="${cupDark}"/>
+        <!-- Cold foam layer -->
+        <path d="M48 40 L92 40 L90 56 H50 Z" fill="${foamColor}"/>
+        <!-- Ice cubes inside glass -->
+        <rect x="58" y="64" width="14" height="14" rx="3" fill="#FFFFFF" opacity="0.5" transform="rotate(-10 65 71)"/>
+        <rect x="74" y="76" width="13" height="13" rx="3" fill="#FFFFFF" opacity="0.45" transform="rotate(12 80 82)"/>
+        <rect x="62" y="90" width="13" height="13" rx="3" fill="#FFFFFF" opacity="0.4" transform="rotate(6 68 96)"/>
+        <!-- Glass shine -->
+        <path d="M52 44 L56 112" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+      </svg>`;
+    }
+
+    // Warm ceramic cup with delicate latte art heart and microfoam
+    return `<svg viewBox="0 0 140 140" width="${size}" height="${size}" fill="none" aria-hidden="true">
+      <circle cx="70" cy="70" r="62" fill="${foamColor}" opacity="0.7"/>
+      <!-- Saucer -->
+      <ellipse cx="70" cy="118" rx="54" ry="9" fill="#E8D8C3"/>
+      <ellipse cx="70" cy="120" rx="54" ry="9" fill="#000" opacity="0.06"/>
+      <!-- Cup handle -->
+      <path d="M98 68h11a10 10 0 0 1 0 20h-11" stroke="${cupLight}" stroke-width="4.8" stroke-linecap="round"/>
+      <!-- Ceramic Cup Body -->
+      <path d="M38 58h64v32a32 32 0 0 1-64 0V58Z" fill="${cupDark}"/>
+      <!-- Liquid & Microfoam -->
+      <ellipse cx="70" cy="58" rx="32" ry="8.5" fill="${foamColor}"/>
+      <!-- Latte Art Heart Motif -->
+      <path d="M70 54c3.5 3 6.5 5.5 6.5 9a6.5 6.5 0 0 1-13 0c0-3.5 3-6 6.5-9Z" fill="${cupLight}" opacity="0.85"/>
+      <!-- Steam -->
+      <path d="M58 42c0-4 2.5-7 2.5-12M70 38c0-4 2.5-7 2.5-12M82 42c0-4 2.5-7 2.5-12" stroke="${cupLight}" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>
     </svg>`;
   }
 
@@ -187,10 +226,14 @@
     const ingredientsHTML = item.ingredients
       .map(i => `<li>${i}</li>`).join('');
 
+    const imgHTML = item.image
+      ? `<img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div style="display:none;width:100%;height:100%;">${makeCupSVG(item, 100)}</div>`
+      : makeCupSVG(item, 100);
+
     return `
       <article class="product-card latte-card" data-id="${item.id}" data-base="${item.basePrice}">
         <div class="product-thumb">
-          ${makeCupSVG(item, 88)}
+          ${imgHTML}
           ${badgeHTML}
         </div>
 
@@ -279,7 +322,7 @@
         <button class="modal-close" aria-label="Close modal">&#x2715;</button>
 
         <div class="modal-visual">
-          ${makeCupSVG(item, 130)}
+          ${item.image ? `<img src="${item.image}" alt="${item.name}" loading="lazy">` : makeCupSVG(item, 130)}
         </div>
 
         <div class="modal-body">

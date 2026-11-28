@@ -23,7 +23,8 @@
       points: 100,
       badge: 'Starter Reward',
       cupColor: '#3B2418',
-      foamColor: '#C68B59'
+      foamColor: '#C68B59',
+      image: '../images/espresso_i263070.jpg'
     },
     {
       id: 'reward-cappuccino',
@@ -33,7 +34,8 @@
       points: 180,
       badge: 'Popular',
       cupColor: '#C68B59',
-      foamColor: '#F5EBDD'
+      foamColor: '#F5EBDD',
+      image: '../images/cappuccino_i263070.jpg'
     },
     {
       id: 'reward-latte',
@@ -43,7 +45,8 @@
       points: 250,
       badge: 'Favourite',
       cupColor: '#D4A875',
-      foamColor: '#F5EBDD'
+      foamColor: '#F5EBDD',
+      image: '../images/classic_latte_i263070.jpg'
     },
     {
       id: 'reward-signature',
@@ -53,7 +56,8 @@
       points: 350,
       badge: 'Top Tier',
       cupColor: '#6B4226',
-      foamColor: '#C8A07A'
+      foamColor: '#C8A07A',
+      image: '../images/signature_mocha_i263070.jpg'
     }
   ];
 
@@ -307,13 +311,41 @@
   /* ============================================================
      RENDERERS
      ============================================================ */
-  function renderSvgCup(cupColor, foamColor) {
+  function renderSvgCup(cupColor, foamColor, id = '') {
+    if (id === 'reward-espresso') {
+      return `
+        <svg class="reward-cup-icon" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" fill="#F0E5D6" opacity="0.8"/>
+          <ellipse cx="50" cy="80" rx="32" ry="6" fill="#E4D5C1"/>
+          <!-- Handle -->
+          <path d="M66 52h7a6 6 0 0 1 0 12h-7" stroke="${cupColor}" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Demitasse cup body -->
+          <path d="M34 44h34v20a17 17 0 0 1-34 0V44Z" fill="${cupColor}"/>
+          <!-- Golden Crema -->
+          <ellipse cx="51" cy="44" rx="17" ry="5" fill="${foamColor}"/>
+          <ellipse cx="51" cy="44" rx="11" ry="3" fill="#C68B59" opacity="0.85"/>
+          <!-- Steam -->
+          <path d="M46 34c-1-3 1-5 0-9M54 32c-1-3 1-5 0-9" stroke="#C68B59" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+    // Cappuccino, Latte, Signature Mocha
     return `
-      <svg class="reward-cup-icon" viewBox="0 0 80 80" fill="none" aria-hidden="true">
-        <circle cx="40" cy="40" r="36" fill="${foamColor}" />
-        <circle cx="40" cy="40" r="30" fill="${cupColor}" />
-        <path d="M40 24c5 5 10 9 10 16a10 10 0 0 1-20 0c0-7 5-11 10-16Z" fill="${foamColor}" opacity="0.9" />
-        <circle cx="40" cy="40" r="2" fill="${cupColor}" />
+      <svg class="reward-cup-icon" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <circle cx="50" cy="50" r="44" fill="${foamColor}" opacity="0.8"/>
+        <!-- Saucer -->
+        <ellipse cx="50" cy="82" rx="38" ry="6.5" fill="#E8D8C3"/>
+        <ellipse cx="50" cy="84" rx="38" ry="6.5" fill="#000" opacity="0.06"/>
+        <!-- Handle -->
+        <path d="M70 48h8a7 7 0 0 1 0 14h-8" stroke="${cupColor}" stroke-width="3.8" stroke-linecap="round"/>
+        <!-- Cup Body -->
+        <path d="M28 42h44v22a22 22 0 0 1-44 0V42Z" fill="${cupColor}"/>
+        <!-- Foam layer -->
+        <ellipse cx="50" cy="42" rx="22" ry="6" fill="${foamColor}"/>
+        <!-- Heart / latte art swirl -->
+        <path d="M50 39c2.5 2 4.5 4 4.5 6.5a4.5 4.5 0 0 1-9 0c0-2.5 2-4.5 4.5-6.5Z" fill="#C68B59" opacity="0.85"/>
+        <!-- Steam -->
+        <path d="M42 30c0-3 2-5 2-8M50 28c0-3 2-5 2-8M58 30c0-3 2-5 2-8" stroke="#C68B59" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
       </svg>
     `;
   }
@@ -396,11 +428,15 @@
       const btnText = user ? (canAfford ? 'Redeem reward' : 'Need more points') : 'Log in to redeem';
       const disabledAttr = (user && !canAfford) ? 'disabled' : '';
 
+      const rewardImgHTML = item.image
+        ? `<img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div style="display:none;width:100%;height:100%;">${renderSvgCup(item.cupColor, item.foamColor, item.id)}</div>`
+        : renderSvgCup(item.cupColor, item.foamColor, item.id);
+
       return `
         <div class="reward-card ${canAfford ? 'can-afford' : ''}">
           <span class="reward-badge">${item.badge}</span>
           <div class="reward-visual">
-            ${renderSvgCup(item.cupColor, item.foamColor)}
+            ${rewardImgHTML}
           </div>
           <div class="reward-content">
             <h3>${item.name}</h3>
