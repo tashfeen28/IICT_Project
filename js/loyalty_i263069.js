@@ -123,8 +123,8 @@ function renderLoyaltyPage() {
     top = '<div class="balance-card"><div><p class="eyebrow light">Members earn more</p>' +
       '<h2 class="light">Join The Coffee Circle Rewards</h2>' +
       '<p>Create a free account, order your favourites and watch the points add up.</p></div>' +
-      '<div class="balance-actions"><a class="btn btn-light" href="' + pageUrl('auth_i263069.html') + '?next=loyalty.html">Log in</a>' +
-      '<a class="btn btn-outline-light" href="' + pageUrl('auth_i263069.html') + '?mode=register&next=loyalty.html">Join free</a></div></div>';
+      '<div class="balance-actions"><a class="btn btn-light" href="' + pageUrl('auth.html') + '?next=loyalty.html">Log in</a>' +
+      '<a class="btn btn-outline-light" href="' + pageUrl('auth.html') + '?mode=register&next=loyalty.html">Join free</a></div></div>';
   }
 
   const history = user && user.history.length
@@ -159,7 +159,7 @@ function bindLoyaltyPage() {
     if (!button) return;
     const result = redeemReward(button.dataset.redeem);
     if (result.needLogin) {
-      location.href = pageUrl('auth_i263069.html') + '?next=loyalty.html';
+      location.href = pageUrl('auth.html') + '?next=loyalty.html';
       return;
     }
     if (!result.ok) {

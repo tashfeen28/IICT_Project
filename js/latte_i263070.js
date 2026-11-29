@@ -1,456 +1,463 @@
-(function () {
-  /* ============================================================
-     DATA
-  ============================================================ */
-  const LATTES = [
-    {
-      id: 'classic-latte',
-      name: 'Classic Latte',
-      basePrice: 380,
-      badge: null,
-      desc: 'Two shots of espresso blended with velvety steamed whole milk and a thin layer of microfoam—simple, satisfying, timeless.',
-      ingredients: ['Double espresso', 'Steamed whole milk', 'Light microfoam'],
-      cupLight: '#D4A875',
-      cupDark: '#654321',
-      foamColor: '#F5EBDD',
-      image: '../images/classic_latte_i263070.jpg'
-    },
-    {
-      id: 'vanilla-latte',
-      name: 'Vanilla Latte',
-      basePrice: 420,
-      badge: null,
-      desc: 'Classic latte kissed with house-made Madagascar vanilla syrup for a naturally sweet, aromatic finish.',
-      ingredients: ['Double espresso', 'Steamed whole milk', 'Madagascar vanilla syrup', 'Microfoam'],
-      cupLight: '#C8A07A',
-      cupDark: '#7a5c35',
-      foamColor: '#FAF0E6',
-      image: '../images/vanilla_latte_i263070.jpg'
-    },
-    {
-      id: 'caramel-latte',
-      name: 'Caramel Latte',
-      basePrice: 430,
-      badge: 'Bestseller',
-      desc: 'Espresso meets house-crafted salted caramel sauce swirled through steamed milk for a golden, indulgent cup.',
-      ingredients: ['Double espresso', 'Steamed whole milk', 'Salted caramel sauce', 'Caramel drizzle', 'Microfoam'],
-      cupLight: '#C68B59',
-      cupDark: '#3B2418',
-      foamColor: '#F5EBDD',
-      image: '../images/caramel_latte_i263070.jpg'
-    },
-    {
-      id: 'hazelnut-latte',
-      name: 'Hazelnut Latte',
-      basePrice: 440,
-      badge: null,
-      desc: 'Rich espresso paired with toasted hazelnut syrup and silky steamed milk—nutty, warm and deeply comforting.',
-      ingredients: ['Double espresso', 'Steamed whole milk', 'Toasted hazelnut syrup', 'Microfoam'],
-      cupLight: '#B8864E',
-      cupDark: '#4a3020',
-      foamColor: '#EEE0CC',
-      image: '../images/hazelnut_latte_i263070.jpg'
-    },
-    {
-      id: 'spanish-latte',
-      name: 'Spanish Latte',
-      basePrice: 480,
-      badge: 'Bestseller',
-      desc: 'Bold espresso poured over sweetened condensed milk, topped with lightly steamed whole milk—a creamy café classic.',
-      ingredients: ['Double espresso', 'Sweetened condensed milk', 'Steamed whole milk', 'Microfoam'],
-      cupLight: '#D4B896',
-      cupDark: '#5a3d20',
-      foamColor: '#FFF8F0',
-      image: '../images/spanish_latte_i263070.jpg'
-    },
-    {
-      id: 'iced-latte',
-      name: 'Iced Latte',
-      basePrice: 450,
-      badge: null,
-      desc: 'Chilled espresso shaken over ice and finished with cold fresh milk—clean, refreshing, and endlessly drinkable.',
-      ingredients: ['Double espresso', 'Cold whole milk', 'Ice cubes'],
-      cupLight: '#90BCD8',
-      cupDark: '#3B6080',
-      foamColor: '#E0F0FA',
-      image: '../images/iced_latte_i263070.jpg'
-    },
-    {
-      id: 'mocha-latte',
-      name: 'Mocha Latte',
-      basePrice: 500,
-      badge: null,
-      desc: 'Espresso meets rich dark chocolate sauce in a steamed-milk embrace, finished with a cocoa-dusted microfoam crown.',
-      ingredients: ['Double espresso', 'Dark chocolate sauce', 'Steamed whole milk', 'Cocoa powder', 'Microfoam'],
-      cupLight: '#6B4226',
-      cupDark: '#2d1c13',
-      foamColor: '#C8A07A',
-      image: '../images/mocha_i263070.jpg'
-    },
-    {
-      id: 'cinnamon-latte',
-      name: 'Cinnamon Latte',
-      basePrice: 420,
-      badge: null,
-      desc: 'Warming espresso with Ceylon cinnamon syrup and steamed milk, dusted with freshly ground cinnamon for cosy depth.',
-      ingredients: ['Double espresso', 'Ceylon cinnamon syrup', 'Steamed whole milk', 'Ground cinnamon', 'Microfoam'],
-      cupLight: '#C4813A',
-      cupDark: '#5c2e0e',
-      foamColor: '#FAE0C8',
-      image: '../images/cinnamon_latte_i263070.jpg'
-    }
-  ];
+/* main.js - shared helpers + product catalogue pages
+   (home grids, menu page, category pages, product details, newsletter) */
 
-  const SIZES = [
-    { label: 'Small', adj: 0 },
-    { label: 'Medium', adj: 60 },
-    { label: 'Large', adj: 120 }
-  ];
+document.documentElement.classList.add('js');
 
-  const ADDONS = [
-    { key: 'extra-shot', label: 'Extra espresso shot', price: 80 },
-    { key: 'oat-milk', label: 'Oat milk', price: 60 },
-    { key: 'extra-syrup', label: 'Extra syrup', price: 40 },
-    { key: 'whipped-cream', label: 'Whipped cream', price: 50 }
-  ];
+/* ---------- paths ----------
+   index.html lives in the project root, every other page lives in /pages.
+   <body data-root="../"> tells us which one we are on. */
+const ROOT = document.body.dataset.root || '';
 
-  const CART_KEY = 'coffee_circle_cart';
+function pageUrl(file) {
+  if (file === 'index.html') return ROOT + 'index.html';
+  return (ROOT ? '' : 'pages/') + file;
+}
 
-  /* ============================================================
-     SVG GENERATOR
-  ============================================================ */
-  function makeCupSVG(item, size = 100) {
-    const { cupLight, cupDark, foamColor, id } = item;
-    const isIced = id === 'iced-latte';
-
-    if (isIced) {
-      return `<svg viewBox="0 0 140 140" width="${size}" height="${size}" fill="none" aria-hidden="true">
-        <circle cx="70" cy="70" r="62" fill="${foamColor}" opacity="0.6"/>
-        <ellipse cx="70" cy="122" rx="34" ry="7" fill="#000" opacity="0.08"/>
-        <!-- Straw -->
-        <rect x="74" y="12" width="6" height="74" rx="3" fill="${cupLight}" transform="rotate(12 77 49)"/>
-        <!-- Glass container -->
-        <path d="M48 40 L92 40 L86 114 Q85 120 78 120 H62 Q55 120 54 114 Z" fill="#FFFFFF" opacity="0.88"/>
-        <path d="M50 56 L90 56 L86 114 Q85 119 78 119 H62 Q55 119 54 114 Z" fill="${cupDark}"/>
-        <!-- Cold foam layer -->
-        <path d="M48 40 L92 40 L90 56 H50 Z" fill="${foamColor}"/>
-        <!-- Ice cubes inside glass -->
-        <rect x="58" y="64" width="14" height="14" rx="3" fill="#FFFFFF" opacity="0.5" transform="rotate(-10 65 71)"/>
-        <rect x="74" y="76" width="13" height="13" rx="3" fill="#FFFFFF" opacity="0.45" transform="rotate(12 80 82)"/>
-        <rect x="62" y="90" width="13" height="13" rx="3" fill="#FFFFFF" opacity="0.4" transform="rotate(6 68 96)"/>
-        <!-- Glass shine -->
-        <path d="M52 44 L56 112" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
-      </svg>`;
-    }
-
-    // Warm ceramic cup with delicate latte art heart and microfoam
-    return `<svg viewBox="0 0 140 140" width="${size}" height="${size}" fill="none" aria-hidden="true">
-      <circle cx="70" cy="70" r="62" fill="${foamColor}" opacity="0.7"/>
-      <!-- Saucer -->
-      <ellipse cx="70" cy="118" rx="54" ry="9" fill="#E8D8C3"/>
-      <ellipse cx="70" cy="120" rx="54" ry="9" fill="#000" opacity="0.06"/>
-      <!-- Cup handle -->
-      <path d="M98 68h11a10 10 0 0 1 0 20h-11" stroke="${cupLight}" stroke-width="4.8" stroke-linecap="round"/>
-      <!-- Ceramic Cup Body -->
-      <path d="M38 58h64v32a32 32 0 0 1-64 0V58Z" fill="${cupDark}"/>
-      <!-- Liquid & Microfoam -->
-      <ellipse cx="70" cy="58" rx="32" ry="8.5" fill="${foamColor}"/>
-      <!-- Latte Art Heart Motif -->
-      <path d="M70 54c3.5 3 6.5 5.5 6.5 9a6.5 6.5 0 0 1-13 0c0-3.5 3-6 6.5-9Z" fill="${cupLight}" opacity="0.85"/>
-      <!-- Steam -->
-      <path d="M58 42c0-4 2.5-7 2.5-12M70 38c0-4 2.5-7 2.5-12M82 42c0-4 2.5-7 2.5-12" stroke="${cupLight}" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>
-    </svg>`;
+/* ---------- localStorage helpers (never crash on bad data) ---------- */
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    const value = JSON.parse(raw);
+    return value === null ? fallback : value;
+  } catch (error) {
+    return fallback;
   }
+}
 
-  /* ============================================================
-     HELPERS
-  ============================================================ */
-  function getCart() {
-    try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; }
-    catch { return []; }
+function writeJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    return false;
   }
+}
 
-  function saveCart(cart) {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
-  }
+/* ---------- small utilities ---------- */
+function formatPrice(amount) {
+  return 'PKR ' + Number(amount).toLocaleString('en-US');
+}
 
-  function updateCartCount() {
-    const el = document.getElementById('cart-count');
-    if (!el) return;
-    const total = getCart().reduce((s, i) => s + (i.qty || 1), 0);
-    el.textContent = total;
-  }
-
-  function showToast(msg) {
-    let t = document.getElementById('toast-notification');
-    if (!t) {
-      t = document.createElement('div');
-      t.id = 'toast-notification';
-      t.className = 'toast';
-      t.setAttribute('role', 'status');
-      t.setAttribute('aria-live', 'polite');
-      document.body.appendChild(t);
-    }
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove('show'), 2600);
-  }
-
-  function calcUnitPrice(basePrice, sizeAdj, checkedAddons) {
-    const addonTotal = checkedAddons.reduce((s, k) => {
-      const a = ADDONS.find(x => x.key === k);
-      return s + (a ? a.price : 0);
-    }, 0);
-    return basePrice + sizeAdj + addonTotal;
-  }
-
-  /* ============================================================
-     CARD BUILDER
-  ============================================================ */
-  function buildCard(item) {
-    const addonHTML = ADDONS.map(a => `
-      <label class="addon-label">
-        <input type="checkbox" class="addon-cb" data-price="${a.price}" data-key="${a.key}">
-        ${a.label} <span class="addon-price">+PKR ${a.price}</span>
-      </label>`).join('');
-
-    const sizeOpts = SIZES.map(s =>
-      `<option value="${s.adj}">${s.label}${s.adj ? ' (+' + s.adj + ')' : ''}</option>`
-    ).join('');
-
-    const badgeHTML = item.badge
-      ? `<span class="product-badge">${item.badge}</span>`
-      : '';
-
-    const ingredientsHTML = item.ingredients
-      .map(i => `<li>${i}</li>`).join('');
-
-    const imgHTML = item.image
-      ? `<img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div style="display:none;width:100%;height:100%;">${makeCupSVG(item, 100)}</div>`
-      : makeCupSVG(item, 100);
-
-    return `
-      <article class="product-card latte-card" data-id="${item.id}" data-base="${item.basePrice}">
-        <div class="product-thumb">
-          ${imgHTML}
-          ${badgeHTML}
-        </div>
-
-        <div class="product-meta">
-          <span class="product-cat">Latte</span>
-          <span class="product-price" data-price>PKR ${item.basePrice}</span>
-        </div>
-
-        <h3>${item.name}</h3>
-        <p class="product-desc">${item.desc}</p>
-
-        <ul class="ingredient-list">${ingredientsHTML}</ul>
-
-        <div class="card-controls">
-          <div class="control-row">
-            <label class="control-label" for="size-${item.id}">Size</label>
-            <select class="size-select" id="size-${item.id}">
-              ${sizeOpts}
-            </select>
-          </div>
-
-          <div class="control-row">
-            <label class="control-label">Qty</label>
-            <div class="qty-control">
-              <button type="button" class="qty-btn qty-minus" aria-label="Decrease quantity">&#8722;</button>
-              <span class="qty-value">1</span>
-              <button type="button" class="qty-btn qty-plus" aria-label="Increase quantity">&#43;</button>
-            </div>
-          </div>
-        </div>
-
-        <details class="customise">
-          <summary>Customise &amp; Add-ons</summary>
-          <div class="addon-grid">${addonHTML}</div>
-        </details>
-
-        <div class="product-actions">
-          <button type="button" class="btn btn-outline btn-sm quick-view-btn" data-id="${item.id}">Quick View</button>
-          <button type="button" class="btn btn-primary btn-sm add-to-cart-btn" data-id="${item.id}">Add to Cart</button>
-        </div>
-      </article>`;
-  }
-
-  /* ============================================================
-     RENDER GRID
-  ============================================================ */
-  function renderGrid() {
-    const grid = document.getElementById('product-grid');
-    if (!grid) return;
-    grid.innerHTML = LATTES.map(buildCard).join('');
-  }
-
-  /* ============================================================
-     LIVE PRICE UPDATER
-  ============================================================ */
-  function getCardState(card) {
-    const base = parseInt(card.dataset.base, 10);
-    const sizeAdj = parseInt(card.querySelector('.size-select').value, 10);
-    const checked = Array.from(card.querySelectorAll('.addon-cb:checked'))
-      .map(cb => cb.dataset.key);
-    return { base, sizeAdj, checked };
-  }
-
-  function refreshPrice(card) {
-    const { base, sizeAdj, checked } = getCardState(card);
-    const unit = calcUnitPrice(base, sizeAdj, checked);
-    card.querySelector('[data-price]').textContent = `PKR ${unit}`;
-  }
-
-  /* ============================================================
-     MODAL
-  ============================================================ */
-  function openModal(item) {
-    let overlay = document.getElementById('qv-modal');
-    if (overlay) overlay.remove();
-
-    overlay = document.createElement('div');
-    overlay.id = 'qv-modal';
-    overlay.className = 'modal';
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-labelledby', 'modal-title');
-
-    overlay.innerHTML = `
-      <div class="modal-box">
-        <button class="modal-close" aria-label="Close modal">&#x2715;</button>
-
-        <div class="modal-visual">
-          ${item.image ? `<img src="${item.image}" alt="${item.name}" loading="lazy">` : makeCupSVG(item, 130)}
-        </div>
-
-        <div class="modal-body">
-          <span class="product-cat">Latte</span>
-          ${item.badge ? `<span class="product-badge">${item.badge}</span>` : ''}
-          <h2 id="modal-title">${item.name}</h2>
-          <p>${item.desc}</p>
-
-          <h3 class="modal-subheading">Ingredients</h3>
-          <ul class="ingredient-list">
-            ${item.ingredients.map(i => `<li>${i}</li>`).join('')}
-          </ul>
-
-          <h3 class="modal-subheading">Pricing</h3>
-          <ul class="size-pricing">
-            ${SIZES.map(s => `<li><strong>${s.label}:</strong> PKR ${item.basePrice + s.adj}</li>`).join('')}
-          </ul>
-
-          <a href="product-details.html?id=${item.id}" class="btn btn-caramel btn-sm" style="margin-top:1rem;">
-            View Full Details
-          </a>
-        </div>
-      </div>`;
-
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => overlay.classList.add('open'));
-    document.body.style.overflow = 'hidden';
-    overlay.querySelector('.modal-close').focus();
-  }
-
-  function closeModal() {
-    const overlay = document.getElementById('qv-modal');
-    if (!overlay) return;
-    overlay.classList.remove('open');
-    overlay.addEventListener('transitionend', () => overlay.remove(), { once: true });
-    document.body.style.overflow = '';
-  }
-
-  /* ============================================================
-     EVENT DELEGATION
-  ============================================================ */
-  function initEvents() {
-    const grid = document.getElementById('product-grid');
-    if (!grid) return;
-
-    grid.addEventListener('change', (e) => {
-      const card = e.target.closest('.latte-card');
-      if (card) refreshPrice(card);
-    });
-
-    grid.addEventListener('click', (e) => {
-      const minusBtn = e.target.closest('.qty-minus');
-      const plusBtn  = e.target.closest('.qty-plus');
-      const cartBtn  = e.target.closest('.add-to-cart-btn');
-      const qvBtn    = e.target.closest('.quick-view-btn');
-
-      if (minusBtn || plusBtn) {
-        const qtyEl = (minusBtn || plusBtn).closest('.qty-control').querySelector('.qty-value');
-        let v = parseInt(qtyEl.textContent, 10);
-        v = minusBtn ? Math.max(1, v - 1) : Math.min(20, v + 1);
-        qtyEl.textContent = v;
-        return;
-      }
-
-      if (cartBtn) {
-        const id   = cartBtn.dataset.id;
-        const item = LATTES.find(x => x.id === id);
-        const card = cartBtn.closest('.latte-card');
-        const { base, sizeAdj, checked } = getCardState(card);
-        const qty  = parseInt(card.querySelector('.qty-value').textContent, 10);
-        const size = card.querySelector('.size-select').selectedOptions[0].text.split(' ')[0];
-        const unit = calcUnitPrice(base, sizeAdj, checked);
-
-        const cart = getCart();
-        const key  = `${id}__${size}__${checked.join(',')}`;
-        const existing = cart.find(x => x.key === key);
-        if (existing) {
-          existing.qty = Math.min(20, existing.qty + qty);
-        } else {
-          cart.push({ key, id, name: `${item.name} (${size})`, price: unit, qty, addons: checked });
-        }
-        saveCart(cart);
-        updateCartCount();
-        showToast(`${item.name} (${size}) added to cart`);
-        return;
-      }
-
-      if (qvBtn) {
-        const item = LATTES.find(x => x.id === qvBtn.dataset.id);
-        if (item) openModal(item);
-      }
-    });
-
-    document.addEventListener('click', (e) => {
-      const overlay = document.getElementById('qv-modal');
-      if (!overlay) return;
-      if (e.target === overlay || e.target.closest('.modal-close')) closeModal();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
-    });
-  }
-
-  /* ============================================================
-     SCROLL REVEAL (fallback for pages that don't load index.js)
-  ============================================================ */
-  function initReveal() {
-    const reveals = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window) {
-      const obs = new IntersectionObserver((entries) => {
-        entries.forEach(en => {
-          if (en.isIntersecting) { en.target.classList.add('visible'); obs.unobserve(en.target); }
-        });
-      }, { threshold: 0.12 });
-      reveals.forEach(el => obs.observe(el));
-    } else {
-      reveals.forEach(el => el.classList.add('visible'));
-    }
-  }
-
-  /* ============================================================
-     INIT
-  ============================================================ */
-  document.addEventListener('DOMContentLoaded', () => {
-    renderGrid();
-    initEvents();
-    updateCartCount();
-    initReveal();
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
-})();
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function showToast(message, type) {
+  let region = document.getElementById('toast-region');
+  if (!region) {
+    region = document.createElement('div');
+    region.id = 'toast-region';
+    region.setAttribute('aria-live', 'polite');
+    document.body.appendChild(region);
+  }
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + (type || 'success');
+  toast.textContent = message;
+  region.appendChild(toast);
+  setTimeout(function () { toast.classList.add('toast-hide'); }, 3200);
+  setTimeout(function () { toast.remove(); }, 3700);
+}
+
+/* ---------- product cards ---------- */
+
+function productCardHTML(p, full) {
+  const sizeNames = Object.keys(SIZE_TYPES[p.sizeType]);
+  const detailsUrl = pageUrl('product-details.html') + '?id=' + encodeURIComponent(p.id);
+  const label = CATEGORIES[p.category].label;
+  let options = '';
+
+  if (full) {
+    const sizeField = sizeNames.length > 1
+      ? '<label class="field-inline">Size<select class="size-select">' +
+        sizeNames.map(function (s) {
+          return '<option value="' + s + '">' + s + ' - ' + formatPrice(unitPrice(p, s, [])) + '</option>';
+        }).join('') + '</select></label>'
+      : '<div class="field-inline">Size<span class="static-size">' + sizeNames[0] +
+        '</span><input type="hidden" class="size-select" value="' + sizeNames[0] + '"></div>';
+
+    const addons = addonsFor(p).map(function (a) {
+      return '<label class="check"><input type="checkbox" class="addon-check" value="' + a.id + '"> ' +
+        a.label + ' <small>(+' + a.price + ')</small></label>';
+    }).join('');
+
+    options =
+      '<p class="ingredients"><strong>Ingredients:</strong> ' + p.ingredients.join(', ') + '</p>' +
+      '<div class="card-options">' + sizeField +
+      '<div class="field-inline">Quantity<div class="qty-control">' +
+      '<button type="button" data-action="qty-minus" aria-label="Decrease quantity">&minus;</button>' +
+      '<input type="number" class="qty-input" min="1" max="20" value="1" aria-label="Quantity for ' + escapeHtml(p.name) + '">' +
+      '<button type="button" data-action="qty-plus" aria-label="Increase quantity">+</button></div></div></div>' +
+      '<details class="customise"><summary>Customise your drink</summary>' + addons + '</details>';
+  }
+
+  const priceText = full ? formatPrice(unitPrice(p, sizeNames[0], [])) : 'From ' + formatPrice(p.price);
+  const secondButton = full
+    ? '<button type="button" class="btn btn-outline" data-action="quickview">Quick View</button>'
+    : '<a class="btn btn-outline" href="' + detailsUrl + '">View Details</a>';
+
+  return '<article class="product-card reveal" data-id="' + p.id + '">' +
+    '<a class="card-img" href="' + detailsUrl + '" aria-label="View ' + escapeHtml(p.name) + '">' +
+    '<img src="' + productImage(p) + '" alt="' + escapeHtml(p.name) + ' illustration" width="400" height="400" loading="lazy"></a>' +
+    '<div class="card-body">' +
+    (p.bestseller ? '<span class="badge">Bestseller</span>' : '') +
+    '<span class="tag">' + label + '</span>' +
+    '<h3>' + escapeHtml(p.name) + '</h3>' +
+    '<p class="desc">' + escapeHtml(p.description) + '</p>' + options +
+    '<div class="card-footer"><span class="price" data-price>' + priceText + '</span>' +
+    '<div class="card-buttons"><button type="button" class="btn btn-primary" data-action="add">Add to Cart</button>' +
+    secondButton + '</div></div></div></article>';
+}
+
+/* Read size / quantity / add-ons the customer picked on a card. */
+function readCardOptions(card) {
+  const p = getProduct(card.dataset.id);
+  const sizeInput = card.querySelector('.size-select');
+  const qtyInput = card.querySelector('.qty-input');
+  const size = sizeInput ? sizeInput.value : Object.keys(SIZE_TYPES[p.sizeType])[0];
+  const qty = qtyInput ? parseInt(qtyInput.value, 10) : 1;
+  const addons = Array.prototype.slice.call(card.querySelectorAll('.addon-check:checked'))
+    .map(function (box) { return box.value; });
+  return { p: p, size: size, qty: qty, addons: addons };
+}
+
+function updateCardPrice(card) {
+  const o = readCardOptions(card);
+  const priceEl = card.querySelector('[data-price]');
+  if (priceEl && card.querySelector('.size-select')) {
+    priceEl.textContent = formatPrice(unitPrice(o.p, o.size, o.addons));
+  }
+}
+
+function bindProductGrid(grid) {
+  grid.addEventListener('click', function (event) {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    const card = button.closest('.product-card');
+    const action = button.dataset.action;
+    const qtyInput = card.querySelector('.qty-input');
+
+    if (action === 'qty-plus' || action === 'qty-minus') {
+      let value = parseInt(qtyInput.value, 10);
+      if (isNaN(value)) value = 1;
+      qtyInput.value = Math.min(20, Math.max(1, value + (action === 'qty-plus' ? 1 : -1)));
+    } else if (action === 'add') {
+      const o = readCardOptions(card);
+      const result = addToCart(o.p.id, o.size, o.qty, o.addons);
+      showToast(result.message, result.ok ? 'success' : 'error');
+      if (!result.ok && qtyInput) qtyInput.value = 1;
+    } else if (action === 'quickview') {
+      openProductModal(card.dataset.id);
+    }
+  });
+  grid.addEventListener('change', function (event) {
+    const card = event.target.closest('.product-card');
+    if (card) updateCardPrice(card);
+  });
+}
+
+/* ---------- quick-view modal ---------- */
+let lastFocusedElement = null;
+
+function ensureModal() {
+  let modal = document.getElementById('product-modal');
+  if (modal) return modal;
+  modal = document.createElement('div');
+  modal.id = 'product-modal';
+  modal.className = 'modal';
+  modal.hidden = true;
+  modal.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
+    '<button type="button" class="modal-close" aria-label="Close details">&times;</button>' +
+    '<div id="modal-content"></div></div>';
+  document.body.appendChild(modal);
+  modal.addEventListener('click', function (event) {
+    if (event.target === modal || event.target.closest('.modal-close')) closeModal();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !modal.hidden) closeModal();
+  });
+  return modal;
+}
+
+function openProductModal(id) {
+  const p = getProduct(id);
+  if (!p) return;
+  const modal = ensureModal();
+  const sizes = Object.keys(SIZE_TYPES[p.sizeType]).map(function (s) {
+    return s + ' (' + formatPrice(unitPrice(p, s, [])) + ')';
+  }).join(' &middot; ');
+  document.getElementById('modal-content').innerHTML =
+    '<div class="modal-grid"><img src="' + productImage(p) + '" alt="' + escapeHtml(p.name) + '" width="400" height="400">' +
+    '<div><span class="tag">' + CATEGORIES[p.category].label + '</span>' +
+    '<h2 id="modal-title">' + escapeHtml(p.name) + '</h2>' +
+    '<p>' + escapeHtml(p.description) + '</p>' +
+    '<h3>Ingredients</h3><ul class="plain-list">' +
+    p.ingredients.map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ul>' +
+    '<p><strong>Sizes:</strong> ' + sizes + '</p>' +
+    '<a class="btn btn-primary" href="' + pageUrl('product-details.html') + '?id=' + p.id + '">Open full details</a>' +
+    '</div></div>';
+  lastFocusedElement = document.activeElement;
+  modal.hidden = false;
+  document.body.classList.add('no-scroll');
+  modal.querySelector('.modal-close').focus();
+}
+
+function closeModal() {
+  const modal = document.getElementById('product-modal');
+  if (!modal) return;
+  modal.hidden = true;
+  document.body.classList.remove('no-scroll');
+  if (lastFocusedElement) lastFocusedElement.focus();
+}
+
+/* ---------- reveal-on-scroll animation ---------- */
+function setupReveal() {
+  const items = document.querySelectorAll('.reveal:not(.in)');
+  if (!('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  items.forEach(function (el) { observer.observe(el); });
+}
+
+/* ---------- page initialisers ---------- */
+
+function renderGrid(grid, list, full) {
+  grid.innerHTML = list.map(function (p) { return productCardHTML(p, full); }).join('');
+  setupReveal();
+}
+
+function initHome() {
+  const hero = document.getElementById('hero-art');
+  if (hero) hero.src = cupImage(getProduct('cap-classic'));
+  const featured = document.getElementById('featured-grid');
+  const best = document.getElementById('bestseller-grid');
+  if (featured) {
+    renderGrid(featured, PRODUCTS.filter(function (p) { return p.featured; }).slice(0, 6), false);
+    bindProductGrid(featured);
+  }
+  if (best) {
+    renderGrid(best, PRODUCTS.filter(function (p) { return p.bestseller; }).slice(0, 6), false);
+    bindProductGrid(best);
+  }
+}
+
+/* About page: fill the image section with drink illustrations. */
+function initAboutGallery() {
+  const box = document.getElementById('about-gallery');
+  if (!box) return;
+  ['cap-classic', 'lat-caramel', 'cold-brew', 'esp-classic', 'frappe-caramel', 'sig-special'].forEach(function (id) {
+    const p = getProduct(id);
+    box.insertAdjacentHTML('beforeend', '<img src="' + productImage(p) + '" alt="' + escapeHtml(p.name) + '" width="400" height="400">');
+  });
+}
+
+function initCategoryPage() {
+  const grid = document.getElementById('product-grid');
+  const category = document.body.dataset.category;
+  if (!grid || !category) return;
+  renderGrid(grid, PRODUCTS.filter(function (p) { return p.category === category; }), true);
+  bindProductGrid(grid);
+}
+
+function initMenuPage() {
+  const grid = document.getElementById('menu-grid');
+  if (!grid) return;
+  const searchBox = document.getElementById('menu-search');
+  const sortBox = document.getElementById('menu-sort');
+  const filterBar = document.getElementById('menu-filters');
+  const emptyMessage = document.getElementById('menu-empty');
+  const countLabel = document.getElementById('menu-count');
+  const state = { category: 'all', query: '', sort: 'default' };
+
+  const wanted = new URLSearchParams(location.search).get('cat');
+  if (wanted && CATEGORIES[wanted]) state.category = wanted;
+
+  filterBar.innerHTML = '<button type="button" class="chip" data-cat="all">All</button>' +
+    Object.keys(CATEGORIES).map(function (key) {
+      return '<button type="button" class="chip" data-cat="' + key + '">' + CATEGORIES[key].label + '</button>';
+    }).join('');
+
+  function render() {
+    let list = PRODUCTS.filter(function (p) {
+      const inCategory = state.category === 'all' || p.category === state.category;
+      const matches = p.name.toLowerCase().indexOf(state.query) !== -1;
+      return inCategory && matches;
+    });
+    if (state.sort === 'low') list.sort(function (a, b) { return a.price - b.price; });
+    if (state.sort === 'high') list.sort(function (a, b) { return b.price - a.price; });
+
+    filterBar.querySelectorAll('.chip').forEach(function (chip) {
+      const active = chip.dataset.cat === state.category;
+      chip.classList.toggle('active', active);
+      chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    renderGrid(grid, list, false);
+    emptyMessage.hidden = list.length > 0;
+    countLabel.textContent = list.length + (list.length === 1 ? ' drink' : ' drinks');
+  }
+
+  filterBar.addEventListener('click', function (event) {
+    const chip = event.target.closest('.chip');
+    if (!chip) return;
+    state.category = chip.dataset.cat;
+    render();
+  });
+  searchBox.addEventListener('input', function () {
+    state.query = searchBox.value.trim().toLowerCase();
+    render();
+  });
+  sortBox.addEventListener('change', function () {
+    state.sort = sortBox.value;
+    render();
+  });
+  document.getElementById('menu-reset').addEventListener('click', function () {
+    state.category = 'all';
+    state.query = '';
+    state.sort = 'default';
+    searchBox.value = '';
+    sortBox.value = 'default';
+    render();
+  });
+  bindProductGrid(grid);
+  render();
+}
+
+function initProductDetails() {
+  const root = document.getElementById('product-detail');
+  if (!root) return;
+  const id = new URLSearchParams(location.search).get('id');
+  const p = getProduct(id);
+
+  if (!p) {
+    root.innerHTML = '<div class="empty-state"><h2>We couldn\'t find that drink</h2>' +
+      '<p>The link may be old. Browse the full menu to pick your coffee.</p>' +
+      '<a class="btn btn-primary" href="' + pageUrl('menu.html') + '">Go to the menu</a></div>';
+    return;
+  }
+
+  document.title = p.name + ' | The Coffee Circle';
+  const sizeNames = Object.keys(SIZE_TYPES[p.sizeType]);
+  const sizeHTML = sizeNames.map(function (s, index) {
+    return '<label class="size-option"><input type="radio" name="size" value="' + s + '"' + (index === 0 ? ' checked' : '') + '>' +
+      '<span>' + s + '<small>' + formatPrice(unitPrice(p, s, [])) + '</small></span></label>';
+  }).join('');
+  const addonHTML = addonsFor(p).map(function (a) {
+    return '<label class="check"><input type="checkbox" class="addon-check" value="' + a.id + '"> ' +
+      a.label + ' <small>(+' + a.price + ')</small></label>';
+  }).join('');
+
+  root.innerHTML =
+    '<div class="detail-grid">' +
+    '<div class="detail-photo"><img src="' + productImage(p) + '" alt="' + escapeHtml(p.name) + '" width="400" height="400"></div>' +
+    '<div class="detail-info"><span class="tag">' + CATEGORIES[p.category].label + '</span>' +
+    '<h1>' + escapeHtml(p.name) + '</h1>' +
+    '<p class="lead">' + escapeHtml(p.description) + '</p>' +
+    '<h2 class="h3">Ingredients</h2><ul class="plain-list inline">' +
+    p.ingredients.map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ul>' +
+    '<fieldset class="field-group"><legend>Choose a size</legend><div class="size-options">' + sizeHTML + '</div></fieldset>' +
+    '<fieldset class="field-group"><legend>Customise</legend>' + addonHTML + '</fieldset>' +
+    '<div class="field-group"><span class="legend-like">Quantity</span><div class="qty-control">' +
+    '<button type="button" id="d-minus" aria-label="Decrease quantity">&minus;</button>' +
+    '<input type="number" id="d-qty" class="qty-input" min="1" max="20" value="1" aria-label="Quantity">' +
+    '<button type="button" id="d-plus" aria-label="Increase quantity">+</button></div></div>' +
+    '<div class="detail-buy"><div><span class="muted">Total</span><div class="price price-large" id="d-price"></div></div>' +
+    '<button type="button" class="btn btn-primary btn-lg" id="d-add">Add to Cart</button></div></div></div>';
+
+  const qtyInput = document.getElementById('d-qty');
+  const priceEl = document.getElementById('d-price');
+
+  function currentChoice() {
+    const sizeInput = root.querySelector('input[name="size"]:checked');
+    const addons = Array.prototype.slice.call(root.querySelectorAll('.addon-check:checked'))
+      .map(function (b) { return b.value; });
+    let qty = parseInt(qtyInput.value, 10);
+    return { size: sizeInput.value, addons: addons, qty: qty };
+  }
+  function refreshPrice() {
+    const c = currentChoice();
+    const qty = (isNaN(c.qty) || c.qty < 1) ? 1 : Math.min(c.qty, 20);
+    priceEl.textContent = formatPrice(unitPrice(p, c.size, c.addons) * qty);
+  }
+  root.addEventListener('change', refreshPrice);
+  qtyInput.addEventListener('input', refreshPrice);
+  document.getElementById('d-minus').addEventListener('click', function () {
+    qtyInput.value = Math.max(1, (parseInt(qtyInput.value, 10) || 1) - 1);
+    refreshPrice();
+  });
+  document.getElementById('d-plus').addEventListener('click', function () {
+    qtyInput.value = Math.min(20, (parseInt(qtyInput.value, 10) || 1) + 1);
+    refreshPrice();
+  });
+  document.getElementById('d-add').addEventListener('click', function () {
+    const c = currentChoice();
+    const result = addToCart(p.id, c.size, c.qty, c.addons);
+    showToast(result.message, result.ok ? 'success' : 'error');
+    if (!result.ok) { qtyInput.value = 1; refreshPrice(); }
+  });
+  refreshPrice();
+
+  const related = document.getElementById('related-grid');
+  if (related) {
+    const others = PRODUCTS.filter(function (x) { return x.category === p.category && x.id !== p.id; }).slice(0, 3);
+    renderGrid(related, others, false);
+    bindProductGrid(related);
+  }
+}
+
+function initNewsletter() {
+  const form = document.getElementById('newsletter-form');
+  if (!form) return;
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const input = document.getElementById('newsletter-email');
+    const message = document.getElementById('newsletter-message');
+    const email = input.value.trim();
+    if (!isValidEmail(email)) {
+      message.textContent = 'Please enter a valid email address, e.g. name@example.com.';
+      message.className = 'form-message error';
+      return;
+    }
+    const list = readJSON('cc_newsletter', []);
+    const emails = Array.isArray(list) ? list : [];
+    if (emails.indexOf(email.toLowerCase()) !== -1) {
+      message.textContent = 'You are already on our list. Thank you!';
+    } else {
+      emails.push(email.toLowerCase());
+      writeJSON('cc_newsletter', emails);
+      message.textContent = 'Welcome to the Circle! Your first offer is on its way.';
+    }
+    message.className = 'form-message success';
+    form.reset();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  initHome();
+  initAboutGallery();
+  initCategoryPage();
+  initMenuPage();
+  initProductDetails();
+  initNewsletter();
+  setupReveal();
+});

@@ -1,115 +1,130 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Coffee Circle — Handcrafted Coffee &amp; Loyalty</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The Coffee Circle: specialty coffee, online ordering and a loyalty programme that rewards every sip.">
+  <title>The Coffee Circle | Your Daily Dose of Comfort</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="css/style_i263070.css">
-  <link rel="stylesheet" href="css/components_i263070.css">
-  <link rel="stylesheet" href="css/responsive_i263070.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
-
 <body data-root="">
-  <div id="site-header-mount"></div>
-
-  <main>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div id="site-header"></div>
+  <main id="main">
     <section class="hero">
       <div class="container hero-grid">
-        <div class="hero-content">
-          <span class="hero-pill">Your Daily Dose of Comfort</span>
+        <div>
+          <span class="hero-tagline">Your Daily Dose of Comfort</span>
           <h1>Every Great Day Begins with Coffee.</h1>
-          <p class="hero-lead">
-            Savor handcrafted espresso, velvety cappuccinos, and cold brews made to order—and earn loyalty points on
-            every cup you enjoy.
-          </p>
-          <div class="hero-actions">
-            <a href="pages/menu.html" class="btn btn-caramel">Shop Now</a>
-            <a href="pages/menu.html" class="btn btn-outline-light">Explore Our Menu</a>
+          <p>Handcrafted cappuccinos, lattes and signature drinks, made your way and brought to your door. Earn points with every order and turn them into free coffee.</p>
+          <div class="button-row">
+            <a class="btn btn-caramel btn-lg" href="pages/menu.html">Shop Now</a>
+            <a class="btn btn-outline-light btn-lg" href="pages/menu.html">Explore Our Menu</a>
           </div>
         </div>
-
-        <div class="hero-visual">
-          <div class="hero-ring-wrap">
-            <div class="hero-ring" aria-hidden="true"></div>
-            <svg class="hero-cup" viewBox="0 0 240 240" fill="none" aria-label="Cappuccino illustration">
-              <circle cx="120" cy="120" r="96" fill="#F5EBDD" />
-              <circle cx="120" cy="120" r="82" fill="#E8D8C3" />
-              <circle cx="120" cy="120" r="70" fill="#654321" />
-              <circle cx="120" cy="120" r="62" fill="#C68B59" />
-              <path d="M120 76c14 14 28 24 28 40a28 28 0 0 1-56 0c0-16 14-26 28-40Z" fill="#F5EBDD" />
-              <path d="M120 92c8 9 16 16 16 25a16 16 0 0 1-32 0c0-9 8-16 16-25Z" fill="#C68B59" />
-              <rect x="196" y="108" width="28" height="24" rx="12" fill="#F5EBDD" />
-            </svg>
-          </div>
-        </div>
+        <div class="hero-art"><img id="hero-art" alt="Illustration of a cappuccino in a white cup" width="430" height="430"></div>
       </div>
     </section>
 
-    <section class="section reveal">
+    <section class="section" aria-labelledby="featured-title">
       <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-eyebrow">Curated Picks</span>
-            <h2>Featured Drinks</h2>
-          </div>
+        <div class="section-head reveal">
+          <p class="eyebrow">Hand-picked for you</p>
+          <h2 id="featured-title">Featured Coffee</h2>
+          <p class="muted">Our baristas' current favourites, from silky lattes to indulgent frappes.</p>
         </div>
         <div class="product-grid" id="featured-grid"></div>
       </div>
     </section>
 
-
-
-
-    <section class="section section-dark loyalty-promo reveal">
-      <div class="container split">
-        <div class="split-content">
-          <span class="section-eyebrow">The Coffee Circle Rewards</span>
-          <h2>Sip, Earn &amp; Redeem Free Coffee</h2>
-          <p>
-            Join The Coffee Circle Rewards and earn <strong>10 points for every PKR 100 spent</strong>. Turn your daily
-            coffee ritual into complimentary handcrafted drinks.
-          </p>
-          <div class="hero-actions">
-            <a href="pages/loyalty.html" class="btn btn-caramel">Explore Rewards</a>
-            <a href="pages/auth.html?mode=register" class="btn btn-outline-light">Join for free</a>
-          </div>
+    <section class="section section-alt" aria-labelledby="best-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Loved by the Circle</p>
+          <h2 id="best-title">Bestsellers</h2>
+          <p class="muted">The drinks our customers order again and again.</p>
         </div>
+        <div class="product-grid" id="bestseller-grid"></div>
+        <div class="button-row center"><a class="btn btn-primary" href="pages/menu.html">See the full menu</a></div>
+      </div>
+    </section>
 
-        <div class="promo-steps">
-          <div class="promo-step">
-            <span class="promo-pts">100 points</span>
-            <h3>Free Classic Espresso</h3>
-          </div>
-          <div class="promo-step">
-            <span class="promo-pts">180 points</span>
-            <h3>Free Classic Cappuccino</h3>
-          </div>
-          <div class="promo-step">
-            <span class="promo-pts">250 points</span>
-            <h3>Free Classic Latte</h3>
-          </div>
-          <div class="promo-step">
-            <span class="promo-pts">350 points</span>
-            <h3>Free Signature Coffee</h3>
-          </div>
+    <section class="section" aria-labelledby="intro-title">
+      <div class="container split">
+        <div class="reveal">
+          <p class="eyebrow">Welcome to The Coffee Circle</p>
+          <h2 id="intro-title">A cosy corner for coffee lovers</h2>
+          <p class="lead">We started with one idea: great coffee should feel like a warm welcome.</p>
+          <p>Every cup is made from freshly ground beans and prepared to order. Choose your size, add your favourite extras and we will have it ready for pickup or delivery.</p>
+          <a class="btn btn-outline" href="pages/about.html">Read our story</a>
+        </div>
+        <div class="feature-grid reveal">
+          <div class="feature"><div class="icon">1</div><h3>Freshly roasted</h3><p class="muted">Small batches, ground fresh for every drink.</p></div>
+          <div class="feature"><div class="icon">2</div><h3>Made your way</h3><p class="muted">Pick sizes, milks and syrups for a cup that is yours.</p></div>
         </div>
       </div>
     </section>
 
+    <section class="section section-dark" aria-labelledby="loyalty-title">
+      <div class="container loyalty-promo">
+        <div class="reveal">
+          <p class="eyebrow">The Coffee Circle Rewards</p>
+          <h2 id="loyalty-title">Every Sip Brings You Closer to Something Special.</h2>
+          <p>Earn 10 points for every PKR 100 you spend. Save up and redeem them for a free espresso, cappuccino, latte or signature coffee.</p>
+          <div class="button-row">
+            <a class="btn btn-caramel" href="pages/loyalty.html">Explore Rewards</a>
+            <a class="btn btn-outline-light" href="pages/auth.html?mode=register">Join for free</a>
+          </div>
+        </div>
+        <div class="promo-steps reveal">
+          <div class="promo-step"><strong>100</strong><span>points: Free Classic Espresso</span></div>
+          <div class="promo-step"><strong>180</strong><span>points: Free Classic Cappuccino</span></div>
+          <div class="promo-step"><strong>250</strong><span>points: Free Classic Latte</span></div>
+          <div class="promo-step"><strong>350</strong><span>points: Free Signature Coffee</span></div>
+        </div>
+      </div>
+    </section>
 
+    <section class="section" aria-labelledby="reviews-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Kind words</p>
+          <h2 id="reviews-title">What our customers say</h2>
+          <p class="muted small">Sample testimonials written for this demo website. They are not real customer reviews.</p>
+        </div>
+        <div class="feature-grid">
+          <figure class="testimonial reveal" style="margin:0"><div class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>"The Caramel Cappuccino is the best part of my study break. Ordering takes a minute and the points add up fast."</p><cite>Sample customer, university student</cite></figure>
+          <figure class="testimonial reveal" style="margin:0"><div class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>"Spanish Latte, every Monday. Redeeming a free coffee was easier than I expected."</p><cite>Sample customer, young professional</cite></figure>
+          <figure class="testimonial reveal" style="margin:0"><div class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>"Finally a menu that lets me customise everything. The cold brew is smooth and never bitter."</p><cite>Sample customer, coffee enthusiast</cite></figure>
+        </div>
+      </div>
+    </section>
 
-
-
-    <div id="site-footer-mount"></div>
-
-    <script src="js/navigation_i263070.js"></script>
-    <script src="js/index_i263070.js"></script>
+    <section class="section section-alt newsletter" aria-labelledby="news-title">
+      <div class="container">
+        <p class="eyebrow">Stay in the Circle</p>
+        <h2 id="news-title">Get news, offers and new drinks first</h2>
+        <form id="newsletter-form" class="newsletter-form" novalidate>
+          <label for="newsletter-email" class="visually-hidden" style="position:absolute;left:-999px">Email address</label>
+          <input type="email" id="newsletter-email" placeholder="Your email address" autocomplete="email">
+          <button type="submit" class="btn btn-primary">Subscribe</button>
+        </form>
+        <p id="newsletter-message" class="form-message" role="status"></p>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/loyalty.js"></script>
+  <script src="js/navigation.js"></script>
 </body>
-
 </html>

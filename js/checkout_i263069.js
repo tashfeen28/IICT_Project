@@ -52,7 +52,7 @@ function renderCheckoutSummary(cart) {
     '<div class="total"><dt>Final amount</dt><dd>' + formatPrice(totals.total) + '</dd></div></dl>' +
     (user
       ? '<p class="points-note">You will earn <strong>' + earn + ' points</strong> with this order.</p>'
-      : '<p class="points-note">Want points? <a href="' + pageUrl('auth_i263069.html') + '?next=checkout.html">Log in</a> before ordering to earn them.</p>');
+      : '<p class="points-note">Want points? <a href="' + pageUrl('auth.html') + '?next=checkout.html">Log in</a> before ordering to earn them.</p>');
 }
 
 function placeOrder(form, cart, payment) {
@@ -116,7 +116,7 @@ function setupCheckoutPage() {
   const warning = document.getElementById('reward-warning');
   if (foreignReward) {
     warning.hidden = false;
-    warning.innerHTML = 'Your cart has a free reward from a loyalty account. Please <a href="' + pageUrl('auth_i263069.html') +
+    warning.innerHTML = 'Your cart has a free reward from a loyalty account. Please <a href="' + pageUrl('auth.html') +
       '?next=checkout.html">log in to that account</a> or remove the reward from your cart to continue.';
   }
 

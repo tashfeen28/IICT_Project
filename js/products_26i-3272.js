@@ -1,848 +1,274 @@
-(function () {
-  'use strict';
+/* products.js - ALL product data lives here.
+   Every page builds its product cards from the PRODUCTS array below,
+   so a price or description only ever has to be changed in one place. */
 
-  const MIN_QTY = 1;
-  const MAX_QTY = 99;
-  const CART_KEY = 'coffee_circle_cart';
+const CATEGORIES = {
+  cappuccino: { label: 'Cappuccino', file: 'cappuccino.html' },
+  espresso: { label: 'Espresso', file: 'espresso.html' },
+  latte: { label: 'Latte', file: 'latte.html' },
+  'cold-coffee': { label: 'Cold Coffee', file: 'cold-coffee.html' },
+  signature: { label: 'Signature Drinks', file: 'signature.html' }
+};
 
-  const DEFAULT_SIZES = [
-    { id: 'small', label: 'Small (8 oz)', priceDelta: 0 },
-    { id: 'regular', label: 'Regular (12 oz)', priceDelta: 60 },
-    { id: 'large', label: 'Large (16 oz)', priceDelta: 120 }
-  ];
+/* Extra PKR added to the base price for each size.
+   The first size in each list is the base (cheapest) size. */
+const SIZE_TYPES = {
+  standard: { Small: 0, Medium: 60, Large: 120 },
+  shot: { Single: 0, Double: 100 },
+  single: { Regular: 0 },
+  premium: { Medium: 0, Large: 100 }
+};
 
-  const PRODUCTS = [
-    {
-      id: 'classic-cappuccino',
-      name: 'Classic Cappuccino',
-      category: 'cappuccino',
-      basePrice: 350,
-      bestseller: true,
-      description: 'Balanced double espresso folded into silky steamed milk and topped with thick, velvety microfoam.',
-      ingredients: ['Double Espresso', 'Steamed Whole Milk', 'Velvety Microfoam'],
-      sizes: DEFAULT_SIZES,
-      extras: [
-        { id: 'extra-shot', label: 'Extra Espresso Shot', price: 90 },
-        { id: 'oat-milk', label: 'Oat / Almond Milk', price: 80 },
-        { id: 'vanilla-syrup', label: 'Vanilla / Caramel Syrup', price: 50 },
-        { id: 'cocoa-dust', label: 'Cocoa Dusting', price: 30 }
-      ],
-      visual: { cupColor: '#C68B59', foamColor: '#F5EBDD', accentColor: '#654321', iced: false }
-    },
-    {
-      id: 'vanilla-cappuccino',
-      name: 'Vanilla Cappuccino',
-      category: 'cappuccino',
-      basePrice: 390,
-      bestseller: false,
-      description: 'Aromatic espresso infused with Madagascar vanilla bean syrup and finished with cloud-soft foam.',
-      ingredients: ['Double Espresso', 'Madagascar Vanilla Syrup', 'Steamed Milk', 'Microfoam'],
-      sizes: DEFAULT_SIZES,
-      extras: [
-        { id: 'extra-shot', label: 'Extra Espresso Shot', price: 90 },
-        { id: 'oat-milk', label: 'Oat / Almond Milk', price: 80 },
-        { id: 'extra-vanilla', label: 'Extra Vanilla Syrup', price: 50 },
-        { id: 'whipped-cream', label: 'Whipped Cream', price: 60 }
-      ],
-      visual: { cupColor: '#B87D4B', foamColor: '#FFF8EE', accentColor: '#C68B59', iced: false }
-    },
-    {
-      id: 'caramel-cappuccino',
-      name: 'Caramel Cappuccino',
-      category: 'cappuccino',
-      basePrice: 400,
-      bestseller: true,
-      description: 'Rich roasted espresso swirled with buttery house caramel and crowned with caramel-drizzled foam.',
-      ingredients: ['Double Espresso', 'Salted Caramel Sauce', 'Steamed Milk', 'Velvety Foam'],
-      sizes: DEFAULT_SIZES,
-      extras: [
-        { id: 'extra-shot', label: 'Extra Espresso Shot', price: 90 },
-        { id: 'oat-milk', label: 'Oat / Almond Milk', price: 80 },
-        { id: 'extra-caramel', label: 'Extra Caramel Syrup', price: 50 },
-        { id: 'whipped-cream', label: 'Whipped Cream', price: 60 }
-      ],
-      visual: { cupColor: '#9E6234', foamColor: '#F5EBDD', accentColor: '#C68B59', iced: false }
-    },
-    {
-      id: 'hazelnut-cappuccino',
-      name: 'Hazelnut Cappuccino',
-      category: 'cappuccino',
-      basePrice: 410,
-      bestseller: false,
-      description: 'Nutty roasted hazelnut notes paired with bold espresso and creamy microfoam for a warm finish.',
-      ingredients: ['Double Espresso', 'Roasted Hazelnut Syrup', 'Steamed Milk', 'Microfoam'],
-      sizes: DEFAULT_SIZES,
-      extras: [
-        { id: 'extra-shot', label: 'Extra Espresso Shot', price: 90 },
-        { id: 'almond-milk', label: 'Almond / Oat Milk', price: 80 },
-        { id: 'extra-hazelnut', label: 'Extra Hazelnut Syrup', price: 50 },
-        { id: 'whipped-cream', label: 'Whipped Cream', price: 60 }
-      ],
-      visual: { cupColor: '#7D4F2D', foamColor: '#F2E2CE', accentColor: '#C68B59', iced: false }
-    },
-    {
-      id: 'chocolate-cappuccino',
-      name: 'Chocolate Cappuccino',
-      category: 'cappuccino',
-      basePrice: 420,
-      bestseller: false,
-      description: 'Velvety dark cocoa melted into fresh espresso and steamed milk, dusted with fine chocolate shavings.',
-      ingredients: ['Double Espresso', 'Dark Belgian Cocoa', 'Steamed Milk', 'Chocolate Shavings'],
-      sizes: DEFAULT_SIZES,
-      extras: [
-        { id: 'extra-shot', label: 'Extra Espresso Shot', price: 90 },
-        { id: 'oat-milk', label: 'Oat / Almond Milk', price: 80 },
-        { id: 'mocha-syrup', label: 'Mocha / Hazelnut Syrup', price: 50 },
-        { id: 'whipped-cream', label: 'Whipped Cream', price: 60 }
-      ],
-      visual: { cupColor: '#4B2D1E', foamColor: '#E8D8C3', accentColor: '#3B2418', iced: false }
-    },
-    {
-      id: 'iced-cappuccino',
-      name: 'Iced Cappuccino',
-      category: 'cappuccino',
-      basePrice: 430,
-      bestseller: false,
-      description: 'Chilled double espresso poured over crystal ice and cold milk, topped with whipped cold foam.',
-      ingredients: ['Double Espresso', 'Chilled Milk', 'Ice Cubes', 'Whipped Cold Foam'],
-      sizes: DEFAULT_SIZES,
-      extras: [
-        { id: 'extra-shot', label: 'Extra Espresso Shot', price: 90 },
-        { id: 'oat-milk', label: 'Oat / Almond Milk', price: 80 },
-        { id: 'caramel-syrup', label: 'Vanilla / Caramel Syrup', price: 50 },
-        { id: 'cold-foam', label: 'Salted Sweet Cold Foam', price: 70 }
-      ],
-      visual: { cupColor: '#654321', foamColor: '#F5EBDD', accentColor: '#C68B59', iced: true }
-    },
-    {
-      id: 'cinnamon-cappuccino',
-      name: 'Cinnamon Cappuccino',
-      category: 'cappuccino',
-      basePrice: 390,
-      bestseller: false,
-      description: 'Spiced Ceylon cinnamon steamed directly into silky milk over espresso for a cosy aromatic cup.',
-      ingredients: ['Double Espresso', 'Ceylon Cinnamon', 'Steamed Milk', 'Spiced Microfoam'],
-      sizes: DEFAULT_SIZES,
-      extras: [
-        { id: 'extra-shot', label: 'Extra Espresso Shot', price: 90 },
-        { id: 'oat-milk', label: 'Oat / Almond Milk', price: 80 },
-        { id: 'honey-syrup', label: 'Honey / Vanilla Syrup', price: 50 },
-        { id: 'whipped-cream', label: 'Whipped Cream', price: 60 }
-      ],
-      visual: { cupColor: '#A86438', foamColor: '#F5EBDD', accentColor: '#8B4513', iced: false }
-    },
-    {
-      id: 'almond-cappuccino',
-      name: 'Almond Cappuccino',
-      category: 'cappuccino',
-      basePrice: 440,
-      bestseller: false,
-      description: 'Smooth espresso steamed with creamy roasted almond milk and finished with light toasted-almond foam.',
-      ingredients: ['Double Espresso', 'Roasted Almond Milk', 'Almond Essence', 'Velvety Foam'],
-      sizes: DEFAULT_SIZES,
-      extras: [
-        { id: 'extra-shot', label: 'Extra Espresso Shot', price: 90 },
-        { id: 'oat-milk', label: 'Oat Milk Swap', price: 80 },
-        { id: 'vanilla-syrup', label: 'Vanilla / Caramel Syrup', price: 50 },
-        { id: 'almond-flakes', label: 'Toasted Almond Flakes', price: 70 }
-      ],
-      visual: { cupColor: '#B58963', foamColor: '#F8EFE3', accentColor: '#654321', iced: false }
-    }
-  ];
+const ADDONS = [
+  { id: 'extra-shot', label: 'Extra espresso shot', price: 80 },
+  { id: 'oat-milk', label: 'Oat milk', price: 60 },
+  { id: 'extra-syrup', label: 'Extra syrup', price: 40 },
+  { id: 'whipped-cream', label: 'Whipped cream', price: 50 }
+];
 
-  window.COFFEE_PRODUCTS = PRODUCTS;
-  window.getProductsByCategory = function (category) {
-    if (!category || category === 'all') return PRODUCTS.slice();
-    return PRODUCTS.filter((item) => item.category === category);
-  };
+/* Colours used to draw each drink's illustration. */
+const SHADES = {
+  classic:   { liquid: '#5b3420', top: '#d9b48a', accent: '#8a5a3b', bg: '#efe2cf' },
+  vanilla:   { liquid: '#6b4129', top: '#f3e3c3', accent: '#d9b86c', bg: '#f6ecd9' },
+  caramel:   { liquid: '#5b3420', top: '#d49a5c', accent: '#b8732f', bg: '#f1dfc6' },
+  hazelnut:  { liquid: '#53301d', top: '#c29a74', accent: '#7a4e2d', bg: '#ecdcc7' },
+  chocolate: { liquid: '#3b2418', top: '#a1684a', accent: '#5a3322', bg: '#e8d5c0' },
+  cinnamon:  { liquid: '#5b3420', top: '#cf9a6a', accent: '#a0522d', bg: '#f0dcc4' },
+  almond:    { liquid: '#6a4a30', top: '#ecd9b8', accent: '#c9a974', bg: '#f5ead8' },
+  dark:      { liquid: '#24120b', top: '#6b3d22', accent: '#c68b59', bg: '#e6d3bb' },
+  gold:      { liquid: '#3b2418', top: '#e0b070', accent: '#c68b59', bg: '#f2e2c8' }
+};
 
-  function escapeHtml(value) {
-    return String(value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+/* product(id, category, name, base price PKR, shade, sizeType, description, ingredients, flags) */
+function product(id, category, name, price, shade, sizeType, description, ingredients, flags) {
+  return Object.assign(
+    { id, category, name, price, shade, sizeType, description, ingredients,
+      featured: false, bestseller: false, image: '' },
+    flags || {}
+  );
+}
+
+const PRODUCTS = [
+  /* ---------- Cappuccino ---------- */
+  product('cap-classic', 'cappuccino', 'Classic Cappuccino', 350, 'classic', 'standard',
+    'Equal parts espresso, steamed milk and velvety foam: the café original.',
+    ['Espresso', 'Steamed milk', 'Milk foam'], { bestseller: true, image: 'images/cappuccino/classic-cappuccino.jpg' }),
+  product('cap-vanilla', 'cappuccino', 'Vanilla Cappuccino', 390, 'vanilla', 'standard',
+    'Smooth vanilla syrup folded into a silky cappuccino with a sweet, soft finish.',
+    ['Espresso', 'Steamed milk', 'Vanilla syrup', 'Milk foam'], { featured: true, image: 'images/cappuccino/vanilla-cappuccino.jpg' }),
+  product('cap-caramel', 'cappuccino', 'Caramel Cappuccino', 400, 'caramel', 'standard',
+    'Buttery caramel swirled through rich espresso and a thick cloud of foam.',
+    ['Espresso', 'Steamed milk', 'Caramel sauce', 'Milk foam'], { bestseller: true, image: 'images/cappuccino/caramel-cappuccino.jpg' }),
+  product('cap-hazelnut', 'cappuccino', 'Hazelnut Cappuccino', 410, 'hazelnut', 'standard',
+    'Toasted hazelnut sweetness with a gentle nutty finish.',
+    ['Espresso', 'Steamed milk', 'Hazelnut syrup', 'Milk foam'], { featured: true, image: 'images/cappuccino/hazelnut-cappuccino.jpg' }),
+  product('cap-chocolate', 'cappuccino', 'Chocolate Cappuccino', 420, 'chocolate', 'standard',
+    'Dark chocolate melted into espresso for a dessert-like cup.',
+    ['Espresso', 'Steamed milk', 'Dark chocolate sauce', 'Cocoa dusting'], { image: 'images/cappuccino/chocolate-cappuccino.jpg' }),
+  product('cap-iced', 'cappuccino', 'Iced Cappuccino', 430, 'classic', 'standard',
+    'Chilled espresso over ice, topped with cold, airy milk foam.',
+    ['Espresso', 'Cold milk', 'Ice', 'Cold foam'], { image: 'images/cappuccino/iced-cappuccino.jpg' }),
+  product('cap-cinnamon', 'cappuccino', 'Cinnamon Cappuccino', 390, 'cinnamon', 'standard',
+    'Warm cinnamon spice dusted over a classic cappuccino.',
+    ['Espresso', 'Steamed milk', 'Ground cinnamon', 'Milk foam'], { image: 'images/cappuccino/cinnamon-cappuccino.jpg' }),
+  product('cap-almond', 'cappuccino', 'Almond Cappuccino', 440, 'almond', 'standard',
+    'Creamy almond milk and a hint of marzipan sweetness, lighter on the palate.',
+    ['Espresso', 'Almond milk', 'Almond syrup', 'Foam'], { image: 'images/cappuccino/almond-cappuccino.jpg' }),
+
+  /* ---------- Espresso ---------- */
+  product('esp-classic', 'espresso', 'Classic Espresso', 250, 'dark', 'shot',
+    'A concentrated single shot with a golden crema. Choose single or double.',
+    ['Freshly ground espresso beans', 'Filtered water'], { bestseller: false, image: 'images/espresso/classic-espresso.jpg' }),
+  product('esp-double', 'espresso', 'Double Espresso', 350, 'dark', 'single',
+    'Two full shots of bold, full-bodied espresso for a serious kick.',
+    ['Espresso (double shot)'], { image: 'images/espresso/double-espresso.jpg' }),
+  product('esp-ristretto', 'espresso', 'Ristretto', 300, 'dark', 'single',
+    'A shorter, sweeter pull with less water and intense flavour.',
+    ['Espresso (restricted pull)'], { image: 'images/espresso/ristretto.jpg' }),
+  product('esp-americano', 'espresso', 'Americano', 320, 'classic', 'standard',
+    'Espresso lengthened with hot water for a smooth, long cup.',
+    ['Espresso', 'Hot water'], { image: 'images/espresso/americano.jpg' }),
+  product('esp-macchiato', 'espresso', 'Macchiato', 340, 'caramel', 'single',
+    'Espresso "marked" with a spoonful of silky milk foam.',
+    ['Espresso', 'Milk foam'], { featured: true, image: 'images/espresso/macchiato.jpg' }),
+  product('esp-panna', 'espresso', 'Espresso Con Panna', 400, 'vanilla', 'single',
+    'Hot espresso crowned with a swirl of whipped cream.',
+    ['Espresso', 'Whipped cream'], { image: 'images/espresso/espresso-con-panna.jpg' }),
+
+  /* ---------- Latte ---------- */
+  product('lat-classic', 'latte', 'Classic Latte', 380, 'classic', 'standard',
+    'Smooth espresso with plenty of steamed milk and a thin layer of foam.',
+    ['Espresso', 'Steamed milk'], { image: 'images/latte/classic-latte.jpg' }),
+  product('lat-vanilla', 'latte', 'Vanilla Latte', 420, 'vanilla', 'standard',
+    'A creamy latte sweetened with vanilla syrup.',
+    ['Espresso', 'Steamed milk', 'Vanilla syrup'], { image: 'images/latte/vanilla-latte.jpg' }),
+  product('lat-caramel', 'latte', 'Caramel Latte', 430, 'caramel', 'standard',
+    'Silky latte with caramel sauce and a golden drizzle on top.',
+    ['Espresso', 'Steamed milk', 'Caramel sauce'], { bestseller: true, image: 'images/latte/caramel-latte.jpg' }),
+  product('lat-hazelnut', 'latte', 'Hazelnut Latte', 440, 'hazelnut', 'standard',
+    'Soft, nutty and comforting: hazelnut syrup in a velvety latte.',
+    ['Espresso', 'Steamed milk', 'Hazelnut syrup'], { image: 'images/latte/hazelnut-latte.jpg' }),
+  product('lat-spanish', 'latte', 'Spanish Latte', 480, 'vanilla', 'standard',
+    'Espresso and milk sweetened with condensed milk for a rich, creamy sip.',
+    ['Espresso', 'Steamed milk', 'Sweetened condensed milk'], { bestseller: true, image: 'images/latte/spanish-latte.jpg' }),
+  product('lat-iced', 'latte', 'Iced Latte', 450, 'classic', 'standard',
+    'Espresso poured over cold milk and ice, refreshing and smooth.',
+    ['Espresso', 'Cold milk', 'Ice'], { image: 'images/latte/iced-latte.jpg' }),
+  product('lat-mocha', 'latte', 'Mocha Latte', 500, 'chocolate', 'standard',
+    'Espresso, steamed milk and dark chocolate with a light cocoa topping.',
+    ['Espresso', 'Steamed milk', 'Dark chocolate sauce', 'Cocoa powder'], { featured: true, image: 'images/latte/mocha-latte.jpg' }),
+  product('lat-cinnamon', 'latte', 'Cinnamon Latte', 420, 'cinnamon', 'standard',
+    'A cosy latte warmed with cinnamon syrup and a sprinkle of spice.',
+    ['Espresso', 'Steamed milk', 'Cinnamon syrup'], { image: 'images/latte/cinnamon-latte.jpg' }),
+
+  /* ---------- Cold Coffee ---------- */
+  product('cold-americano', 'cold-coffee', 'Iced Americano', 400, 'dark', 'standard',
+    'Sharp, clean espresso over ice and cold water. Simple and refreshing.',
+    ['Espresso', 'Cold water', 'Ice'], { image: 'images/cold-coffee/iced-americano.jpg' }),
+  product('cold-latte', 'cold-coffee', 'Iced Latte', 450, 'classic', 'standard',
+    'Our cold-bar version: double espresso, chilled milk and crushed ice.',
+    ['Double espresso', 'Cold milk', 'Crushed ice'], { image: 'images/cold-coffee/iced-latte.jpg' }),
+  product('cold-mocha', 'cold-coffee', 'Iced Mocha', 520, 'chocolate', 'standard',
+    'Chocolate and espresso poured over ice with cold milk.',
+    ['Espresso', 'Cold milk', 'Chocolate sauce', 'Ice'], { image: 'images/cold-coffee/iced-mocha.jpg' }),
+  product('cold-brew', 'cold-coffee', 'Cold Brew', 480, 'dark', 'standard',
+    'Steeped for 18 hours for a naturally sweet, low-acidity coffee.',
+    ['Cold-brewed coffee', 'Ice'], { bestseller: true, image: 'images/cold-coffee/cold-brew.jpg' }),
+  product('frappe-caramel', 'cold-coffee', 'Caramel Frappe', 580, 'caramel', 'standard',
+    'Blended coffee, ice and caramel topped with whipped cream.',
+    ['Coffee', 'Milk', 'Ice', 'Caramel sauce', 'Whipped cream'], { featured: true, image: 'images/cold-coffee/caramel-frappe.jpg' }),
+  product('frappe-chocolate', 'cold-coffee', 'Chocolate Frappe', 580, 'chocolate', 'standard',
+    'Thick, icy chocolate coffee blended smooth and finished with cream.',
+    ['Coffee', 'Milk', 'Ice', 'Chocolate sauce', 'Whipped cream'], { image: 'images/cold-coffee/chocolate-frappe.jpg' }),
+  product('frappe-vanilla', 'cold-coffee', 'Vanilla Frappe', 560, 'vanilla', 'standard',
+    'A light, creamy blend of coffee, vanilla and ice.',
+    ['Coffee', 'Milk', 'Ice', 'Vanilla syrup', 'Whipped cream'], { image: 'images/cold-coffee/vanilla-frappe.jpg' }),
+  product('cold-spanish', 'cold-coffee', 'Iced Spanish Latte', 550, 'vanilla', 'standard',
+    'Iced latte sweetened with condensed milk: sweet, creamy and cold.',
+    ['Espresso', 'Cold milk', 'Condensed milk', 'Ice'], { featured: true, image: 'images/cold-coffee/iced-spanish-latte.jpg' }),
+
+  /* ---------- Signature Drinks ---------- */
+  product('sig-special', 'signature', 'Circle Special Mocha', 650, 'chocolate', 'premium',
+    'Our house signature: double espresso, dark chocolate, steamed milk and sea-salt cream.',
+    ['Double espresso', 'Dark chocolate', 'Steamed milk', 'Sea-salt cream'], { bestseller: true, image: 'images/signature/circle-special-mocha.jpg' }),
+  product('sig-golden', 'signature', 'Golden Caramel Brew', 620, 'gold', 'premium',
+    'Slow-brewed coffee with house caramel and a golden, salted foam.',
+    ['Brewed coffee', 'House caramel', 'Salted foam'], { featured: true, image: 'images/signature/golden-caramel-brew.jpg' }),
+  product('sig-midnight', 'signature', 'Midnight Chocolate', 680, 'dark', 'premium',
+    'The darkest drink on our menu: 70% cocoa, espresso and a touch of orange zest.',
+    ['Espresso', '70% dark chocolate', 'Milk', 'Orange zest'], { image: 'images/signature/midnight-chocolate.jpg' }),
+  product('sig-royal', 'signature', 'Royal Hazelnut Coffee', 650, 'hazelnut', 'premium',
+    'Roasted hazelnut praline, espresso and steamed milk with crushed nuts.',
+    ['Espresso', 'Hazelnut praline', 'Steamed milk', 'Crushed hazelnuts'], { image: 'images/signature/royal-hazelnut.jpg' }),
+  product('sig-dream', 'signature', 'Cinnamon Dream', 600, 'cinnamon', 'premium',
+    'Cinnamon, brown sugar and vanilla in a creamy coffee that tastes like dessert.',
+    ['Espresso', 'Cinnamon', 'Brown sugar', 'Vanilla', 'Milk'], { image: 'images/signature/cinnamon-dream.jpg' }),
+  product('sig-brown', 'signature', 'Brown Sugar Latte', 560, 'caramel', 'premium',
+    'Espresso and oat-friendly milk sweetened with slow-cooked brown sugar syrup.',
+    ['Espresso', 'Brown sugar syrup', 'Steamed milk'], { image: 'images/signature/brown-sugar-latte.jpg' })
+];
+
+/* ---------- small helpers used on every page ---------- */
+
+function getProduct(id) {
+  return PRODUCTS.find(function (p) { return p.id === id; }) || null;
+}
+
+/* Which add-ons can this product have? (espresso drinks get fewer options) */
+function addonsFor(p) {
+  if (p.category === 'espresso') {
+    return ADDONS.filter(function (a) { return a.id === 'extra-shot' || a.id === 'extra-syrup'; });
   }
-
-  function formatPkr(amount) {
-    const safeAmount = Number.isFinite(Number(amount)) ? Number(amount) : 0;
-    return 'PKR ' + Math.round(safeAmount).toLocaleString('en-PK');
-  }
-
-  function sanitizeQty(rawValue) {
-    const parsed = parseInt(String(rawValue).trim(), 10);
-    if (!Number.isFinite(parsed) || parsed < MIN_QTY) {
-      return MIN_QTY;
-    }
-    if (parsed > MAX_QTY) {
-      return MAX_QTY;
-    }
-    return parsed;
-  }
-
-  function createDrinkArtwork(item) {
-    const v = item.visual || { cupColor: '#C68B59', foamColor: '#F5EBDD', accentColor: '#654321', iced: false };
-    const altLabel = escapeHtml(`${item.name} illustration`);
-    const topFill = v.iced ? '#D9B99B' : v.cupColor;
-    const steamStroke = v.iced ? '#9D7B5C' : '#C68B59';
-
-    return `
-      <svg viewBox="0 0 160 136" width="144" height="122" fill="none" role="img" aria-label="${altLabel}">
-        <path d="M62 34c-3-6 3-10 0-16" stroke="${steamStroke}" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
-        <path d="M80 31c-3-7 3-11 0-18" stroke="${steamStroke}" stroke-width="2.6" stroke-linecap="round" opacity="0.95" />
-        <path d="M98 34c-3-6 3-10 0-16" stroke="${steamStroke}" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
-
-        <ellipse cx="80" cy="111" rx="50" ry="10" fill="#3B2418" opacity="0.12" />
-        <ellipse cx="80" cy="105" rx="48" ry="11" fill="#FFFFFF" stroke="#E0D2C2" stroke-width="1.5" />
-        <ellipse cx="80" cy="103" rx="30" ry="6" fill="#EFE4D6" />
-
-        <path d="M114 64h9a10 10 0 0 1 0 20h-11" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" />
-        <path d="M114 64h9a10 10 0 0 1 0 20h-11" stroke="#E0D2C2" stroke-width="1.5" stroke-linecap="round" />
-        <path d="M44 54h72v18c0 18-16 31-36 31S44 90 44 72V54Z" fill="#FFFFFF" stroke="#E0D2C2" stroke-width="1.5" />
-        <path d="M51 64c2 15 10 26 22 30" stroke="#F4ECE1" stroke-width="3" stroke-linecap="round" opacity="0.9" />
-
-        <ellipse cx="80" cy="54" rx="36" ry="11" fill="#FFFFFF" stroke="#E0D2C2" stroke-width="1.5" />
-        <ellipse cx="80" cy="54" rx="31" ry="8.5" fill="${topFill}" />
-        <ellipse cx="80" cy="53" rx="24" ry="6.2" fill="${v.foamColor}" />
-
-        <path d="M80 49c3.5 3.2 6.5 5 6.5 8a6.5 6.5 0 0 1-13 0c0-3 3-4.8 6.5-8Z" fill="${v.accentColor}" opacity="0.72" />
-        ${v.iced ? '<rect x="68" y="49" width="7" height="7" rx="1.5" transform="rotate(-14 68 49)" fill="#FFFFFF" opacity="0.75" /><rect x="85" y="48" width="6.5" height="6.5" rx="1.5" transform="rotate(16 85 48)" fill="#FFFFFF" opacity="0.7" />' : ''}
-      </svg>
-    `;
-  }
-
-  function getCart() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(CART_KEY));
-      if (!Array.isArray(parsed)) return [];
-      return parsed
-        .filter((entry) => entry && typeof entry === 'object' && entry.id)
-        .map((entry) => {
-          const qty = sanitizeQty(entry.qty);
-          const unitPrice = Number.isFinite(Number(entry.unitPrice))
-            ? Number(entry.unitPrice)
-            : (Number.isFinite(Number(entry.price)) ? Number(entry.price) : 0);
-          return {
-            ...entry,
-            qty,
-            unitPrice,
-            price: unitPrice,
-            totalPrice: unitPrice * qty,
-            extras: Array.isArray(entry.extras) ? entry.extras : []
-          };
-        });
-    } catch {
-      return [];
-    }
-  }
-
-  function saveCart(cart) {
-    try {
-      localStorage.setItem(CART_KEY, JSON.stringify(cart));
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  function getCartTotals(cart) {
-    return cart.reduce(
-      (acc, entry) => {
-        const qty = sanitizeQty(entry.qty);
-        const unitPrice = Number.isFinite(Number(entry.unitPrice)) ? Number(entry.unitPrice) : 0;
-        acc.count += qty;
-        acc.amount += unitPrice * qty;
-        return acc;
-      },
-      { count: 0, amount: 0 }
-    );
-  }
-
-  function updateCartUI(lastAddedMessage) {
-    const cart = getCart();
-    const totals = getCartTotals(cart);
-
-    const headerBadge = document.getElementById('cart-count');
-    if (headerBadge) {
-      headerBadge.textContent = String(totals.count);
-    }
-
-    const viewCartBadge = document.getElementById('view-cart-count');
-    if (viewCartBadge) {
-      viewCartBadge.textContent = String(totals.count);
-    }
-
-    const statusBanner = document.getElementById('cart-status');
-    if (statusBanner) {
-      if (totals.count === 0) {
-        statusBanner.hidden = true;
-        statusBanner.textContent = '';
-      } else {
-        const summary = `${totals.count} ${totals.count === 1 ? 'item' : 'items'} in cart (${formatPkr(totals.amount)})`;
-        statusBanner.textContent = lastAddedMessage ? `${lastAddedMessage} â€” ${summary}` : `Cart saved: ${summary}`;
-        statusBanner.hidden = false;
-      }
-    }
-  }
-
-  function showToast(message) {
-    let toast = document.getElementById('toast-notification');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'toast-notification';
-      toast.className = 'toast';
-      toast.setAttribute('role', 'status');
-      toast.setAttribute('aria-live', 'polite');
-      document.body.appendChild(toast);
-    }
-    toast.textContent = message;
-    toast.classList.add('show');
-    clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => {
-      toast.classList.remove('show');
-    }, 2400);
-  }
-
-  function computeCardPrice(item, sizeId, extraIds, qty) {
-    const safeQty = sanitizeQty(qty);
-    const size = item.sizes.find((s) => s.id === sizeId) || item.sizes[0];
-    const extrasSum = item.extras
-      .filter((e) => extraIds.includes(e.id))
-      .reduce((sum, e) => sum + e.price, 0);
-    const unitPrice = item.basePrice + (size ? size.priceDelta : 0) + extrasSum;
-    return {
-      unitPrice,
-      totalPrice: unitPrice * safeQty,
-      sizeLabel: size ? size.label : 'Standard',
-      qty: safeQty
-    };
-  }
-
-  function addItemToCart(item, selection, triggerButton) {
-    const cart = getCart();
-    const sortedExtraIds = selection.extras.slice().sort();
-    const extraLabels = item.extras
-      .filter((e) => sortedExtraIds.includes(e.id))
-      .map((e) => e.label);
-
-    const key = [item.id, selection.sizeId, sortedExtraIds.join(',')].join('::');
-    const existing = cart.find((entry) => {
-      if (entry.key) return entry.key === key;
-      const entryExtras = Array.isArray(entry.extraIds) ? entry.extraIds.slice().sort().join(',') : '';
-      return entry.id === item.id && (entry.sizeId || 'small') === selection.sizeId && entryExtras === sortedExtraIds.join(',');
-    });
-
-    if (existing) {
-      existing.key = key;
-      existing.qty = Math.min(MAX_QTY, sanitizeQty(existing.qty) + selection.qty);
-      existing.unitPrice = selection.unitPrice;
-      existing.price = selection.unitPrice;
-      existing.totalPrice = selection.unitPrice * existing.qty;
-      existing.size = selection.sizeLabel;
-      existing.sizeId = selection.sizeId;
-      existing.extras = extraLabels;
-      existing.extraIds = sortedExtraIds;
-    } else {
-      cart.push({
-        key,
-        id: item.id,
-        name: item.name,
-        category: item.category,
-        size: selection.sizeLabel,
-        sizeId: selection.sizeId,
-        extras: extraLabels,
-        extraIds: sortedExtraIds,
-        unitPrice: selection.unitPrice,
-        price: selection.unitPrice,
-        totalPrice: selection.unitPrice * selection.qty,
-        qty: selection.qty
-      });
-    }
-
-    saveCart(cart);
-
-    const confirmText = `Added ${selection.qty}x ${item.name} (${selection.sizeLabel}) to cart`;
-    updateCartUI(confirmText);
-    showToast(confirmText);
-
-    if (triggerButton) {
-      const originalLabel = triggerButton.dataset.originalLabel || triggerButton.textContent;
-      triggerButton.dataset.originalLabel = originalLabel;
-      triggerButton.textContent = 'Added \u2713';
-      triggerButton.classList.add('is-added');
-      clearTimeout(triggerButton._addedTimer);
-      triggerButton._addedTimer = setTimeout(() => {
-        triggerButton.textContent = originalLabel;
-        triggerButton.classList.remove('is-added');
-      }, 1200);
-    }
-
-    if (typeof window.refreshCart === 'function') {
-      window.refreshCart();
-    }
-  }
-
-  function renderCard(item) {
-    const sizeOptions = item.sizes
-      .map((size) => {
-        const deltaText = size.priceDelta > 0 ? ` (+${formatPkr(size.priceDelta)})` : '';
-        return `<option value="${escapeHtml(size.id)}">${escapeHtml(size.label)}${escapeHtml(deltaText)}</option>`;
-      })
-      .join('');
-
-    const extrasOptions = item.extras
-      .map(
-        (extra) => `
-          <label class="extra-option">
-            <input type="checkbox" value="${escapeHtml(extra.id)}" data-extra-price="${extra.price}">
-            <span>${escapeHtml(extra.label)}</span>
-            <span class="extra-price">+${formatPkr(extra.price)}</span>
-          </label>
-        `
-      )
-      .join('');
-
-    const ingredientsText = Array.isArray(item.ingredients)
-      ? item.ingredients.join(', ')
-      : item.ingredients;
-
-    const badgeHtml = item.bestseller
-      ? '<span class="bestseller-badge">Bestseller</span>'
-      : '';
-
-    const panelId = `customise-${item.id}`;
-    const sizeId = `size-${item.id}`;
-    const qtyId = `qty-${item.id}`;
-
-    return `
-      <article class="product-card cappuccino-card" data-product-id="${escapeHtml(item.id)}">
-        <div class="product-thumb">
-          ${badgeHtml}
-          ${createDrinkArtwork(item)}
-        </div>
-
-        <div class="card-body">
-          <span class="product-cat">CAPPUCCINO</span>
-          <h2 class="product-title">${escapeHtml(item.name)}</h2>
-          <p class="product-desc">${escapeHtml(item.description)}</p>
-          <p class="product-ingredients"><strong>Ingredients:</strong> ${escapeHtml(ingredientsText)}</p>
-
-          <div class="card-controls">
-            <div class="control-group">
-              <label for="${escapeHtml(sizeId)}">Size</label>
-              <select id="${escapeHtml(sizeId)}" class="size-select">
-                ${sizeOptions}
-              </select>
-            </div>
-
-            <div class="control-group">
-              <label for="${escapeHtml(qtyId)}" class="control-label">Quantity</label>
-              <div class="qty-control">
-                <button type="button" class="qty-btn" data-action="decrease" aria-label="Decrease quantity for ${escapeHtml(item.name)}" disabled>&minus;</button>
-                <input type="number" id="${escapeHtml(qtyId)}" class="qty-value" value="1" min="${MIN_QTY}" max="${MAX_QTY}" step="1" inputmode="numeric" aria-label="Quantity for ${escapeHtml(item.name)}">
-                <button type="button" class="qty-btn" data-action="increase" aria-label="Increase quantity for ${escapeHtml(item.name)}">+</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="customise-wrap">
-            <button type="button" class="customise-toggle" aria-expanded="false" aria-controls="${escapeHtml(panelId)}">
-              <span class="customise-arrow" aria-hidden="true">&#9656;</span>
-              <span class="customise-label">Customise your drink</span>
-            </button>
-            <div class="customise-panel" id="${escapeHtml(panelId)}" hidden>
-              ${extrasOptions}
-            </div>
-          </div>
-        </div>
-
-        <div class="card-footer">
-          <div class="card-price" aria-live="polite">${escapeHtml(formatPkr(item.basePrice))}</div>
-          <div class="card-actions">
-            <button type="button" class="btn btn-primary btn-sm add-to-cart-btn">Add to Cart</button>
-            <button type="button" class="btn btn-outline btn-sm quick-view-btn">Quick View</button>
-          </div>
-        </div>
-      </article>
-    `;
-  }
-
-  function syncStepperButtons(container, qty) {
-    const decBtn = container.querySelector('.qty-btn[data-action="decrease"]');
-    const incBtn = container.querySelector('.qty-btn[data-action="increase"]');
-    if (decBtn) decBtn.disabled = qty <= MIN_QTY;
-    if (incBtn) incBtn.disabled = qty >= MAX_QTY;
-  }
-
-  function readCardSelection(card, item, normalizeInput) {
-    const sizeSelect = card.querySelector('.size-select');
-    const qtyInput = card.querySelector('.qty-value');
-    const checkedExtras = Array.from(card.querySelectorAll('.customise-panel input[type="checkbox"]:checked'))
-      .map((cb) => cb.value);
-
-    const sizeId = sizeSelect ? sizeSelect.value : item.sizes[0].id;
-    const rawQty = qtyInput ? qtyInput.value : MIN_QTY;
-    const qty = sanitizeQty(rawQty);
-
-    if (normalizeInput && qtyInput) {
-      qtyInput.value = String(qty);
-    }
-    syncStepperButtons(card, qty);
-
-    const pricing = computeCardPrice(item, sizeId, checkedExtras, qty);
-
-    return {
-      sizeId,
-      sizeLabel: pricing.sizeLabel,
-      extras: checkedExtras,
-      qty: pricing.qty,
-      unitPrice: pricing.unitPrice,
-      totalPrice: pricing.totalPrice
-    };
-  }
-
-  function updateCardDisplay(card, item, normalizeInput) {
-    const selection = readCardSelection(card, item, normalizeInput);
-    const priceEl = card.querySelector('.card-price');
-    if (priceEl) {
-      priceEl.textContent = formatPkr(selection.totalPrice);
-    }
-
-    const customLabel = card.querySelector('.customise-label');
-    if (customLabel) {
-      customLabel.textContent = selection.extras.length > 0
-        ? `Customise your drink (${selection.extras.length} selected)`
-        : 'Customise your drink';
-    }
-  }
-
-  function ensureQuickViewModal() {
-    let modal = document.getElementById('quick-view-modal');
-    if (modal) return modal;
-
-    modal = document.createElement('div');
-    modal.id = 'quick-view-modal';
-    modal.className = 'qv-backdrop';
-    modal.hidden = true;
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-labelledby', 'qv-title');
-
-    modal.innerHTML = `
-      <div class="qv-dialog">
-        <button type="button" class="qv-close" aria-label="Close Quick View">&times;</button>
-        <div class="qv-content"></div>
-      </div>
-    `;
-
-    document.body.appendChild(modal);
-
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal || e.target.closest('.qv-close')) {
-        closeQuickView();
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (modal.hidden) return;
-      if (e.key === 'Escape') {
-        closeQuickView();
-        return;
-      }
-      if (e.key === 'Tab') {
-        const focusable = Array.from(
-          modal.querySelectorAll('button:not([disabled]), select:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')
-        );
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    });
-
-    return modal;
-  }
-
-  let lastFocusedTrigger = null;
-
-  function closeQuickView() {
-    const modal = document.getElementById('quick-view-modal');
-    if (!modal || modal.hidden) return;
-    modal.hidden = true;
-    document.body.style.overflow = '';
-    if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
-      lastFocusedTrigger.focus();
-    }
-    lastFocusedTrigger = null;
-  }
-
-  function openQuickView(item, card, triggerEl) {
-    const modal = ensureQuickViewModal();
-    const content = modal.querySelector('.qv-content');
-    const selection = readCardSelection(card, item, true);
-    lastFocusedTrigger = triggerEl || document.activeElement;
-
-    const ingredientsList = item.ingredients
-      .map((ing) => `<li>${escapeHtml(ing)}</li>`)
-      .join('');
-
-    const sizeOptions = item.sizes
-      .map((size) => {
-        const deltaText = size.priceDelta > 0 ? ` (+${formatPkr(size.priceDelta)})` : '';
-        const selected = size.id === selection.sizeId ? 'selected' : '';
-        return `<option value="${escapeHtml(size.id)}" ${selected}>${escapeHtml(size.label)}${escapeHtml(deltaText)}</option>`;
-      })
-      .join('');
-
-    const extrasList = item.extras
-      .map((extra) => {
-        const checked = selection.extras.includes(extra.id) ? 'checked' : '';
-        return `
-          <label class="extra-option">
-            <input type="checkbox" value="${escapeHtml(extra.id)}" ${checked}>
-            <span>${escapeHtml(extra.label)}</span>
-            <span class="extra-price">+${formatPkr(extra.price)}</span>
-          </label>
-        `;
-      })
-      .join('');
-
-    content.innerHTML = `
-      <div class="qv-header">
-        <div class="qv-art">
-          ${item.bestseller ? '<span class="bestseller-badge">Bestseller</span>' : ''}
-          ${createDrinkArtwork(item)}
-        </div>
-        <div>
-          <span class="product-cat">CAPPUCCINO</span>
-          <h2 id="qv-title">${escapeHtml(item.name)}</h2>
-          <p class="qv-desc">${escapeHtml(item.description)}</p>
-        </div>
-      </div>
-
-      <div class="qv-section">
-        <h3>Full Ingredients</h3>
-        <ul class="qv-ingredients">${ingredientsList}</ul>
-      </div>
-
-      <div class="qv-controls">
-        <div class="control-group">
-          <label for="qv-size">Size</label>
-          <select id="qv-size" class="size-select">${sizeOptions}</select>
-        </div>
-
-        <div class="control-group">
-          <label for="qv-qty" class="control-label">Quantity</label>
-          <div class="qty-control">
-            <button type="button" class="qty-btn" data-action="decrease" aria-label="Decrease quantity">&minus;</button>
-            <input type="number" id="qv-qty" class="qty-value" value="${selection.qty}" min="${MIN_QTY}" max="${MAX_QTY}" step="1" inputmode="numeric">
-            <button type="button" class="qty-btn" data-action="increase" aria-label="Increase quantity">+</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="qv-section">
-        <h3>Extras</h3>
-        <div class="qv-extras">${extrasList}</div>
-      </div>
-
-      <div class="qv-footer">
-        <div class="card-price qv-price">${escapeHtml(formatPkr(selection.totalPrice))}</div>
-        <button type="button" class="btn btn-primary qv-add-btn">Add to Cart</button>
-      </div>
-    `;
-
-    const qvSize = content.querySelector('#qv-size');
-    const qvQtyInput = content.querySelector('#qv-qty');
-    const qvPriceEl = content.querySelector('.qv-price');
-
-    function getModalSelection(normalizeInput) {
-      const sizeId = qvSize.value;
-      const qty = sanitizeQty(qvQtyInput.value);
-      if (normalizeInput) {
-        qvQtyInput.value = String(qty);
-      }
-      syncStepperButtons(content, qty);
-      const extras = Array.from(content.querySelectorAll('.qv-extras input[type="checkbox"]:checked'))
-        .map((cb) => cb.value);
-      const pricing = computeCardPrice(item, sizeId, extras, qty);
-      return { sizeId, extras, ...pricing };
-    }
-
-    function syncModalPrice(normalizeInput) {
-      qvPriceEl.textContent = formatPkr(getModalSelection(normalizeInput).totalPrice);
-    }
-
-    syncStepperButtons(content, selection.qty);
-    qvSize.addEventListener('change', () => syncModalPrice(true));
-    qvQtyInput.addEventListener('input', () => syncModalPrice(false));
-    qvQtyInput.addEventListener('change', () => syncModalPrice(true));
-    qvQtyInput.addEventListener('blur', () => syncModalPrice(true));
-
-    content.querySelectorAll('.qv-extras input[type="checkbox"]').forEach((cb) => {
-      cb.addEventListener('change', () => syncModalPrice(true));
-    });
-    content.querySelectorAll('.qty-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const current = sanitizeQty(qvQtyInput.value);
-        const next = btn.dataset.action === 'increase'
-          ? Math.min(MAX_QTY, current + 1)
-          : Math.max(MIN_QTY, current - 1);
-        qvQtyInput.value = String(next);
-        syncModalPrice(true);
-      });
-    });
-
-    content.querySelector('.qv-add-btn').addEventListener('click', () => {
-      addItemToCart(item, getModalSelection(true));
-      closeQuickView();
-    });
-
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    modal.querySelector('.qv-close').focus();
-  }
-
-  function renderCategoryGrid() {
-    const grid = document.getElementById('product-grid');
-    if (!grid) return;
-
-    const category = (document.body.dataset.category || '').trim().toLowerCase();
-    const items = window.getProductsByCategory(category);
-    const fallbackEl = document.getElementById('grid-fallback');
-
-    if (!items.length) {
-      if (fallbackEl) fallbackEl.hidden = false;
-      return;
-    }
-
-    if (fallbackEl) {
-      fallbackEl.hidden = true;
-    }
-
-    grid.innerHTML = items.map(renderCard).join('');
-
-    grid.addEventListener('input', (e) => {
-      if (!e.target.matches('.qty-value')) return;
-      const card = e.target.closest('.cappuccino-card');
-      if (!card) return;
-      const item = items.find((p) => p.id === card.dataset.productId);
-      if (!item) return;
-      updateCardDisplay(card, item, false);
-    });
-
-    grid.addEventListener('change', (e) => {
-      const card = e.target.closest('.cappuccino-card');
-      if (!card) return;
-      const item = items.find((p) => p.id === card.dataset.productId);
-      if (!item) return;
-
-      if (
-        e.target.matches('.size-select') ||
-        e.target.matches('.qty-value') ||
-        e.target.matches('.customise-panel input[type="checkbox"]')
-      ) {
-        updateCardDisplay(card, item, true);
-      }
-    });
-
-    grid.addEventListener(
-      'blur',
-      (e) => {
-        if (!e.target.matches('.qty-value')) return;
-        const card = e.target.closest('.cappuccino-card');
-        if (!card) return;
-        const item = items.find((p) => p.id === card.dataset.productId);
-        if (!item) return;
-        updateCardDisplay(card, item, true);
-      },
-      true
-    );
-
-    grid.addEventListener('click', (e) => {
-      const card = e.target.closest('.cappuccino-card');
-      if (!card) return;
-      const item = items.find((p) => p.id === card.dataset.productId);
-      if (!item) return;
-
-      const qtyBtn = e.target.closest('.qty-btn');
-      if (qtyBtn) {
-        const qtyInput = card.querySelector('.qty-value');
-        const current = sanitizeQty(qtyInput ? qtyInput.value : MIN_QTY);
-        const next = qtyBtn.dataset.action === 'increase'
-          ? Math.min(MAX_QTY, current + 1)
-          : Math.max(MIN_QTY, current - 1);
-        if (qtyInput) {
-          qtyInput.value = String(next);
-        }
-        updateCardDisplay(card, item, true);
-        return;
-      }
-
-      const toggleBtn = e.target.closest('.customise-toggle');
-      if (toggleBtn) {
-        const panelId = toggleBtn.getAttribute('aria-controls');
-        const panel = panelId ? document.getElementById(panelId) : card.querySelector('.customise-panel');
-        const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-        toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
-        if (panel) {
-          panel.hidden = isExpanded;
-        }
-        return;
-      }
-
-      const addBtn = e.target.closest('.add-to-cart-btn');
-      if (addBtn) {
-        const selection = readCardSelection(card, item, true);
-        updateCardDisplay(card, item, true);
-        addItemToCart(item, selection, addBtn);
-        return;
-      }
-
-      const quickViewBtn = e.target.closest('.quick-view-btn');
-      if (quickViewBtn) {
-        openQuickView(item, card, quickViewBtn);
-      }
-    });
-  }
-
-  function initFallbackNavigation() {
-    const navToggle = document.getElementById('nav-toggle');
-    const primaryNav = document.getElementById('primary-nav');
-
-    if (navToggle && primaryNav && !navToggle.dataset.navBound) {
-      navToggle.dataset.navBound = 'true';
-      navToggle.addEventListener('click', () => {
-        const isOpen = primaryNav.classList.toggle('open');
-        navToggle.setAttribute('aria-expanded', String(isOpen));
-      });
-    }
-
-    document.querySelectorAll('.has-dropdown').forEach((dropdown) => {
-      const trigger = dropdown.querySelector('.nav-link');
-      if (!trigger || trigger.dataset.navBound) return;
-      trigger.dataset.navBound = 'true';
-      trigger.addEventListener('click', (e) => {
-        if (window.innerWidth <= 992) {
-          e.preventDefault();
-          dropdown.classList.toggle('open');
-          const expanded = dropdown.classList.contains('open');
-          trigger.setAttribute('aria-expanded', String(expanded));
-        }
-      });
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    renderCategoryGrid();
-    updateCartUI();
-    initFallbackNavigation();
+  return ADDONS;
+}
+
+/* Price of ONE drink for a size and a list of add-on ids. */
+function unitPrice(p, size, addonIds) {
+  const sizes = SIZE_TYPES[p.sizeType];
+  let price = p.price + (sizes[size] || 0);
+  (addonIds || []).forEach(function (id) {
+    const addon = ADDONS.find(function (a) { return a.id === id; });
+    if (addon) price += addon.price;
   });
-})();
+  return price;
+}
+
+/* ---------- drink illustrations (SVG drawn by code) ----------
+   Each product gets a 400x400 picture so every card has the same size.
+   To use a real photo instead, put the file in images/<category>/ and set
+   the `image` field of that product, e.g. image: 'images/cappuccino/classic.jpg'.
+   Paths are fixed up by productImage() below. */
+
+function productKind(p) {
+  if (/Frappe/.test(p.name)) return 'frappe';
+  if (p.category === 'cold-coffee' || /^Iced/.test(p.name)) return 'cold';
+  if (p.category === 'espresso' && p.id !== 'esp-americano') return 'espresso';
+  return 'hot';
+}
+
+function cupImage(p) {
+  const s = SHADES[p.shade] || SHADES.classic;
+  const kind = productKind(p);
+  const backdrop = '<rect width="400" height="400" fill="' + s.bg + '"/>' +
+    '<circle cx="200" cy="200" r="175" fill="#fff" opacity=".35"/>';
+  let art = '';
+
+  if (kind === 'hot') {
+    art =
+      '<ellipse cx="200" cy="338" rx="150" ry="22" fill="#fff"/>' +
+      '<ellipse cx="200" cy="342" rx="150" ry="22" fill="#000" opacity=".06"/>' +
+      '<path d="M290 190 Q352 190 352 245 Q352 298 285 292" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/>' +
+      '<path d="M105 165 H295 V255 Q295 328 200 328 Q105 328 105 255 Z" fill="#fff"/>' +
+      '<path d="M105 255 Q105 328 200 328 Q295 328 295 255 Q295 300 200 305 Q105 300 105 255Z" fill="#000" opacity=".06"/>' +
+      '<ellipse cx="200" cy="165" rx="95" ry="28" fill="' + s.liquid + '"/>' +
+      '<ellipse cx="200" cy="165" rx="80" ry="22" fill="' + s.top + '"/>' +
+      '<path d="M200 180 C160 160 172 146 200 158 C228 146 240 160 200 180Z" fill="' + s.accent + '" opacity=".85"/>' +
+      '<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8">' +
+      '<path d="M170 120 Q155 95 172 72"/><path d="M205 118 Q190 90 207 62"/><path d="M240 120 Q225 95 242 72"/></g>';
+  } else if (kind === 'espresso') {
+    art =
+      '<ellipse cx="200" cy="320" rx="115" ry="18" fill="#fff"/>' +
+      '<ellipse cx="200" cy="324" rx="115" ry="18" fill="#000" opacity=".06"/>' +
+      '<path d="M262 215 Q312 215 312 255 Q312 295 258 290" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>' +
+      '<path d="M135 195 H265 V255 Q265 312 200 312 Q135 312 135 255 Z" fill="#fff"/>' +
+      '<ellipse cx="200" cy="195" rx="65" ry="20" fill="' + s.liquid + '"/>' +
+      '<ellipse cx="200" cy="195" rx="54" ry="14" fill="' + s.top + '"/>' +
+      '<ellipse cx="200" cy="195" rx="30" ry="7" fill="' + s.accent + '" opacity=".8"/>' +
+      '<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8">' +
+      '<path d="M178 160 Q166 138 180 118"/><path d="M215 158 Q203 134 217 110"/></g>';
+  } else {
+    const glass = 'M130 110 L270 110 L254 322 Q252 337 236 337 H164 Q148 337 146 322 Z';
+    const cream = kind === 'frappe'
+      ? '<circle cx="165" cy="108" r="24" fill="#fff"/><circle cx="200" cy="96" r="30" fill="#fff"/>' +
+        '<circle cx="237" cy="108" r="24" fill="#fff"/>' +
+        '<path d="M160 112 Q200 130 242 112" fill="none" stroke="' + s.accent + '" stroke-width="6" stroke-linecap="round"/>'
+      : '';
+    const ice = kind === 'frappe' ? '' :
+      '<rect x="150" y="125" width="42" height="42" rx="6" fill="#fff" opacity=".4" transform="rotate(-12 171 146)"/>' +
+      '<rect x="205" y="140" width="42" height="42" rx="6" fill="#fff" opacity=".35" transform="rotate(14 226 161)"/>' +
+      '<rect x="168" y="195" width="42" height="42" rx="6" fill="#fff" opacity=".3" transform="rotate(8 189 216)"/>';
+    art =
+      '<ellipse cx="200" cy="344" rx="85" ry="12" fill="#000" opacity=".1"/>' +
+      '<defs><clipPath id="g"><path d="' + glass + '"/></clipPath></defs>' +
+      '<rect x="212" y="30" width="14" height="230" rx="7" fill="' + s.accent + '" transform="rotate(10 219 145)"/>' +
+      '<g clip-path="url(#g)"><rect x="120" y="100" width="160" height="250" fill="' + s.top + '"/>' +
+      '<rect x="120" y="' + (kind === 'frappe' ? 130 : 200) + '" width="160" height="160" fill="' + s.liquid + '" opacity="' + (kind === 'frappe' ? '.55' : '1') + '"/>' +
+      ice + '</g>' +
+      '<path d="' + glass + '" fill="#fff" opacity=".18"/>' +
+      '<path d="' + glass + '" fill="none" stroke="#fff" stroke-width="5" opacity=".9"/>' +
+      '<path d="M146 130 L156 300" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>' +
+      cream;
+  }
+
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">' + backdrop + art + '</svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+/* Returns the picture to show: a real photo if the product has one, otherwise the drawn cup. */
+function productImage(p) {
+  if (p.image) {
+    const prefix = (document.body.dataset.root === '../') ? '../' : '';
+    return prefix + p.image;
+  }
+  return cupImage(p);
+}

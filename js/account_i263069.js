@@ -6,7 +6,7 @@ function setupAccountPage() {
 
   const user = currentUser();
   if (!user) {
-    location.replace(pageUrl('auth_i263069.html') + '?next=account.html');
+    location.replace(pageUrl('auth.html') + '?next=account.html');
     return;
   }
 
