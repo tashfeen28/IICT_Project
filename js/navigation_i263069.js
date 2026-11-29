@@ -23,7 +23,7 @@ function authLinkHTML() {
   if (user) {
     return '<button type="button" class="link-btn" id="logout-btn">Logout <span class="muted-light">(' + escapeHtml(user.username) + ')</span></button>';
   }
-  return navLink('Login / Register', 'auth_i263069.html');
+  return navLink('Login / Register', 'auth.html');
 }
 
 function renderHeader() {

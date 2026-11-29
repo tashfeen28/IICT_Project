@@ -266,17 +266,9 @@ function initHome() {
 function initAboutGallery() {
   const box = document.getElementById('about-gallery');
   if (!box) return;
-  const root = document.body.dataset.root || '';
-  const items = [
-    { src: 'images/Image1_i263069.jpeg', alt: 'Classic Cappuccino' },
-    { src: 'images/image2_i263069.jpeg', alt: 'Caramel Latte' },
-    { src: 'images/image3_i263069.jpeg', alt: 'Cold Brew' },
-    { src: 'images/image4_i263069.jpeg', alt: 'Classic Espresso' },
-    { src: 'images/image5_i263069.jpeg', alt: 'Caramel Frappe' },
-    { src: 'images/image6_i263069.jpeg', alt: 'Signature Special' }
-  ];
-  items.forEach(function (item) {
-    box.insertAdjacentHTML('beforeend', '<img src="' + root + item.src + '" alt="' + escapeHtml(item.alt) + '" width="400" height="400">');
+  ['cap-classic', 'lat-caramel', 'cold-brew', 'esp-classic', 'frappe-caramel', 'sig-special'].forEach(function (id) {
+    const p = getProduct(id);
+    box.insertAdjacentHTML('beforeend', '<img src="' + productImage(p) + '" alt="' + escapeHtml(p.name) + '" width="400" height="400">');
   });
 }
 

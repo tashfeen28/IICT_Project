@@ -212,7 +212,6 @@ function setupAuthPage() {
   }
 
   syncUsersFromFile().then(function (readFile) {
-    if (!note) return;
     note.textContent = readFile
       ? 'Demo mode: accounts were read from data/users.txt through your local server, and new accounts are saved in this browser (localStorage).'
       : 'Demo mode: opened without a server, so a built-in copy of users.txt is used and accounts are saved in this browser (localStorage) only.';

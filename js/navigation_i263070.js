@@ -1,168 +1,144 @@
-(function () {
-  const root = document.body.dataset.root || '';
-  const category = document.body.dataset.category || '';
-  const isHome = root === '' && !category;
+/* navigation.js - builds the header and footer that appear on every page. */
 
-  function link(path) {
-    return `${root}${path}`;
+const MENU_LINKS = [
+  ['All Coffee', 'menu.html'],
+  ['Cappuccino', 'cappuccino.html'],
+  ['Espresso', 'espresso.html'],
+  ['Latte', 'latte.html'],
+  ['Cold Coffee', 'cold-coffee.html'],
+  ['Signature Drinks', 'signature.html']
+];
+
+function currentFileName() {
+  return location.pathname.split('/').pop() || 'index.html';
+}
+
+function navLink(label, file) {
+  const active = currentFileName() === file ? ' aria-current="page"' : '';
+  return '<a href="' + pageUrl(file) + '"' + active + '>' + label + '</a>';
+}
+
+function authLinkHTML() {
+  const user = currentUser();
+  if (user) {
+    return '<button type="button" class="link-btn" id="logout-btn">Logout <span class="muted-light">(' + escapeHtml(user.username) + ')</span></button>';
   }
+  return navLink('Login / Register', 'auth.html');
+}
 
-  function isCurrent(cat) {
-    return category === cat ? ' aria-current="page"' : '';
-  }
+function renderHeader() {
+  const holder = document.getElementById('site-header');
+  if (!holder) return;
+  const menuItems = MENU_LINKS.map(function (item) {
+    return '<li>' + navLink(item[0], item[1]) + '</li>';
+  }).join('');
+  const onMenuPage = MENU_LINKS.some(function (item) { return item[1] === currentFileName(); });
 
-  const headerHTML = `
-    <header class="site-header">
-      <div class="container header-inner">
-        <a href="${link('index.html')}" class="brand" aria-label="The Coffee Circle Home">
-          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <circle cx="32" cy="32" r="30" fill="#C68B59" />
-            <circle cx="32" cy="32" r="24" fill="#3B2418" />
-            <path d="M21 27h18v10a9 9 0 0 1-18 0V27Z" fill="#F5EBDD" />
-            <path d="M39 29h3a4 4 0 0 1 0 8h-3" stroke="#F5EBDD" stroke-width="2.6" stroke-linecap="round" />
-            <path d="M26 22c0-2 1.5-3 1.5-4.5M32 22c0-2 1.5-3 1.5-4.5" stroke="#C68B59" stroke-width="2.2" stroke-linecap="round" />
-          </svg>
-          <span>The Coffee Circle</span>
-        </a>
+  holder.innerHTML =
+    '<header class="site-header"><div class="container header-inner">' +
+    '<a class="brand" href="' + pageUrl('index.html') + '" aria-label="The Coffee Circle home">' +
+    '<svg class="brand-mark" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#C68B59"/>' +
+    '<circle cx="32" cy="32" r="22" fill="none" stroke="#3B2418" stroke-width="3"/><path d="M20 28h22v8a11 11 0 0 1-22 0z" fill="#3B2418"/>' +
+    '<path d="M42 30h3a4 4 0 0 1 0 8h-3" fill="none" stroke="#3B2418" stroke-width="2.5"/></svg>' +
+    '<span class="brand-text">The Coffee Circle</span></a>' +
+    '<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">' +
+    '<span></span><span></span><span></span></button>' +
+    '<nav id="primary-nav" class="primary-nav" aria-label="Main"><ul>' +
+    '<li>' + navLink('Home', 'index.html') + '</li>' +
+    '<li>' + navLink('About', 'about.html') + '</li>' +
+    '<li class="has-dropdown' + (onMenuPage ? ' current' : '') + '">' +
+    '<button type="button" class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">Menu <span aria-hidden="true">&#9662;</span></button>' +
+    '<ul class="dropdown">' + menuItems + '</ul></li>' +
+    '<li>' + navLink('Loyalty Rewards', 'loyalty.html') + '</li>' +
+    '<li>' + navLink('My Account', 'account.html') + '</li>' +
+    '<li id="auth-slot">' + authLinkHTML() + '</li>' +
+    '<li><a class="cart-link" href="' + pageUrl('cart.html') + '" aria-label="Shopping cart">' +
+    '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' +
+    '<span class="cart-count" hidden>0</span></a></li>' +
+    '</ul></nav></div></header>';
 
-        <nav class="primary-nav" id="primary-nav" aria-label="Primary Navigation">
-          <ul class="nav-list">
-            <li><a href="${link('index.html')}" class="nav-link${isHome ? ' active' : ''}"${isHome ? ' aria-current="page"' : ''}>Home</a></li>
-            <li><a href="${link('pages/about.html')}" class="nav-link">About</a></li>
-            <li class="nav-dropdown has-dropdown" id="menu-dropdown">
-              <a href="${link('pages/menu.html')}" class="nav-link${category ? ' active' : ''}" aria-haspopup="true" aria-expanded="false">
-                Menu <span aria-hidden="true">&#9662;</span>
-              </a>
-              <ul class="dropdown-menu" aria-label="Coffee Categories">
-                <li><a href="${link('pages/menu.html')}">All Coffee</a></li>
-                <li><a href="${link('pages/menu.html?category=cappuccino')}"${isCurrent('cappuccino')}>Cappuccino</a></li>
-                <li><a href="${link('pages/menu.html?category=espresso')}"${isCurrent('espresso')}>Espresso</a></li>
-                <li><a href="${link('pages/latte.html')}"${isCurrent('latte')}>Latte</a></li>
-                <li><a href="${link('pages/menu.html?category=cold-coffee')}"${isCurrent('cold-coffee')}>Cold Coffee</a></li>
-                <li><a href="${link('pages/menu.html?category=signature')}"${isCurrent('signature')}>Signature Drinks</a></li>
-              </ul>
-            </li>
-            <li><a href="${link('pages/loyalty.html')}" class="nav-link">Loyalty Rewards</a></li>
-            <li><a href="${link('pages/account.html')}" class="nav-link">My Account</a></li>
-            <li><a href="${link('pages/auth.html')}" class="nav-link">Login</a></li>
-          </ul>
-        </nav>
+  bindHeader();
+}
 
-        <div class="header-actions">
-          <a href="${link('pages/cart.html')}" class="cart-link" aria-label="Shopping Cart">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
-            <span class="cart-count" id="cart-count">0</span>
-          </a>
-          <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </header>
-  `;
+/* Re-draw only the login/logout link (used right after logging in). */
+function updateHeaderAuth() {
+  const slot = document.getElementById('auth-slot');
+  if (!slot) return;
+  slot.innerHTML = authLinkHTML();
+  bindLogout();
+}
 
-  const footerHTML = `
-    <footer class="site-footer">
-      <div class="container footer-grid">
-        <div>
-          <h3>The Coffee Circle</h3>
-          <p>Handcrafted coffee, small-batch roasts, and rewarding daily rituals.</p>
-          <div class="footer-socials">
-            <a href="#" aria-label="Instagram">Instagram</a>
-            <a href="#" aria-label="Facebook">Facebook</a>
-            <a href="#" aria-label="X">X</a>
-          </div>
-        </div>
+function bindLogout() {
+  const button = document.getElementById('logout-btn');
+  if (!button) return;
+  button.addEventListener('click', function () {
+    logoutUser();
+    location.href = pageUrl('index.html');
+  });
+}
 
-        <div>
-          <h4>Quick Links</h4>
-          <ul>
-            <li><a href="${link('index.html')}">Home</a></li>
-            <li><a href="${link('pages/about.html')}">About Us</a></li>
-            <li><a href="${link('pages/loyalty.html')}">Loyalty Rewards</a></li>
-            <li><a href="${link('pages/account.html')}">My Account</a></li>
-          </ul>
-        </div>
+function bindHeader() {
+  const toggle = document.querySelector('.nav-toggle');
+  const nav = document.getElementById('primary-nav');
+  const dropToggle = document.querySelector('.dropdown-toggle');
+  const dropItem = document.querySelector('.has-dropdown');
 
-        <div>
-          <h4>Our Menu</h4>
-          <ul>
-            <li><a href="${link('pages/menu.html')}">All Coffee</a></li>
-            <li><a href="${link('pages/menu.html?category=cappuccino')}">Cappuccino</a></li>
-            <li><a href="${link('pages/menu.html?category=espresso')}">Espresso</a></li>
-            <li><a href="${link('pages/latte.html')}">Latte</a></li>
-            <li><a href="${link('pages/menu.html?category=cold-coffee')}">Cold Coffee</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4>Contact</h4>
-          <ul>
-            <li>12 Roastery Lane, Gulberg, Lahore</li>
-            <li>hello@thecoffeecircle.pk</li>
-            <li>+92 300 1234567</li>
-            <li>Daily: 8:00 AM &ndash; 11:00 PM</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="container footer-bottom">
-        <p>&copy; 2026 The Coffee Circle. All rights reserved.</p>
-        <p class="ai-disclosure">Note: Product illustrations are code-generated SVGs; any AI-assisted imagery is used for conceptual presentation.</p>
-      </div>
-    </footer>
-  `;
-
-  const headerMount = document.getElementById('site-header-mount');
-  const footerMount = document.getElementById('site-footer-mount');
-
-  if (headerMount) headerMount.outerHTML = headerHTML;
-  if (footerMount) footerMount.outerHTML = footerHTML;
-
-  function syncCartCount() {
-    const countEl = document.getElementById('cart-count');
-    if (!countEl) return;
-    try {
-      const cart = JSON.parse(localStorage.getItem('coffee_circle_cart')) || [];
-      countEl.textContent = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
-    } catch {
-      countEl.textContent = '0';
+  toggle.addEventListener('click', function () {
+    const open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  dropToggle.addEventListener('click', function (event) {
+    event.stopPropagation();
+    const open = dropItem.classList.toggle('open');
+    dropToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', function (event) {
+    if (!dropItem.contains(event.target)) {
+      dropItem.classList.remove('open');
+      dropToggle.setAttribute('aria-expanded', 'false');
     }
-  }
-
-  function setupNav() {
-    const navToggle = document.getElementById('nav-toggle');
-    const primaryNav = document.getElementById('primary-nav');
-    const dropdowns = document.querySelectorAll('.has-dropdown');
-
-    if (navToggle && primaryNav) {
-      navToggle.addEventListener('click', () => {
-        const isOpen = primaryNav.classList.toggle('open');
-        navToggle.setAttribute('aria-expanded', String(isOpen));
-      });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      dropItem.classList.remove('open');
+      dropToggle.setAttribute('aria-expanded', 'false');
     }
+  });
+  bindLogout();
+}
 
-    dropdowns.forEach((dropdown) => {
-      const trigger = dropdown.querySelector('.nav-link');
-      if (!trigger) return;
-      trigger.addEventListener('click', (e) => {
-        if (window.innerWidth <= 992) {
-          e.preventDefault();
-          const isOpen = dropdown.classList.toggle('open');
-          trigger.setAttribute('aria-expanded', String(isOpen));
-        }
-      });
-    });
-  }
+function renderFooter() {
+  const holder = document.getElementById('site-footer');
+  if (!holder) return;
+  const menuLinks = MENU_LINKS.map(function (item) {
+    return '<li>' + navLink(item[0], item[1]) + '</li>';
+  }).join('');
+  holder.innerHTML =
+    '<footer class="site-footer"><div class="container footer-grid">' +
+    '<div><p class="footer-brand">The Coffee Circle</p>' +
+    '<p>Your Daily Dose of Comfort. Specialty coffee, made your way and brought to your door.</p>' +
+    '<div class="socials"><a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="The Coffee Circle on Instagram">IG</a>' +
+    '<a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="The Coffee Circle on Facebook">FB</a>' +
+    '<a href="https://x.com/" target="_blank" rel="noopener" aria-label="The Coffee Circle on X">X</a></div></div>' +
+    '<div><h2 class="footer-title">Quick links</h2><ul>' +
+    '<li>' + navLink('Home', 'index.html') + '</li><li>' + navLink('About Us', 'about.html') + '</li>' +
+    '<li>' + navLink('Loyalty Rewards', 'loyalty.html') + '</li><li>' + navLink('My Account', 'account.html') + '</li>' +
+    '<li>' + navLink('Your Cart', 'cart.html') + '</li></ul></div>' +
+    '<div><h2 class="footer-title">Our menu</h2><ul>' + menuLinks + '</ul></div>' +
+    '<div><h2 class="footer-title">Contact</h2><address>' +
+    '<p>Demo Street, Blue Area<br>Islamabad, Pakistan</p>' +
+    '<p><a href="mailto:hello@coffeecircle.test">hello@coffeecircle.test</a></p>' +
+    '<p>Open daily 8:00 am &ndash; 11:00 pm</p></address></div></div>' +
+    '<div class="footer-bottom"><div class="container">' +
+    '<p>&copy; 2026 The Coffee Circle. A university project for CL1000 (Fall 2026). Not a real business.</p>' +
+    '<p class="small">Image disclosure: the drink pictures are vector illustrations written as code with the help of an AI assistant (Claude, by Anthropic). No AI image-generation tool was used.</p>' +
+    '</div></div></footer>';
+}
 
-  syncCartCount();
-  setupNav();
-})();
+document.addEventListener('DOMContentLoaded', function () {
+  renderHeader();
+  renderFooter();
+  updateCartBadge();
+});
